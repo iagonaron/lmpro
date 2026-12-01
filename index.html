@@ -5832,23 +5832,25 @@ function showEnig(kind){
   /* Exámenes por trimestre+apartado (+ 'actitud'). Como el Diario: gana la fila
      de fecha MÁS ANTIGUA; las del Diario (eval_overrides) no llevan fecha y por
      eso mandan siempre. */
+  /* 1-dic-2026 · Claude: día en que se puso cada nota de examen, para pintarla ese día en la gráfica (antes, fija al final del trimestre). */
+  var EX_DIA={ '1T':{}, '2T':{}, '3T':{} };
   function examenes(){
     var best={ '1T':{}, '2T':{}, '3T':{} };
-    function poner(t, ap, nota, fecha){
+    function poner(t, ap, nota, fecha, dia){
       if(!best[t] || !ap || nota==null) return;
       var cur=best[t][ap], f=String(fecha||'');
-      if(!cur || f <= String(cur.f)) best[t][ap]={ n:nota, f:fecha };
+      if(!cur || f <= String(cur.f)) best[t][ap]={ n:nota, f:fecha, d:dia||fecha||null };
     }
     (_st.rows||[]).forEach(function(e){
       if(e.eval_tipo==='inicial'||e.trimestre==='inicial') return;
       var t=null;
       if(e.eval_tipo==='examen_1T') t='1T'; else if(e.eval_tipo==='examen_2T') t='2T'; else if(e.eval_tipo==='examen_3T') t='3T';
       if(!t || e.sin_evaluar) return;
-      poner(t, apartadoDe(e), num(e.nota_final), e.fecha);
-      poner(t, apSecundario(e), num(e.nota_secundaria), e.fecha);
+      poner(t, apartadoDe(e), num(e.nota_final), e.fecha, e.fecha_nota);
+      poner(t, apSecundario(e), num(e.nota_secundaria), e.fecha, e.fecha_nota);
     });
     var out={ '1T':{}, '2T':{}, '3T':{} };
-    ['1T','2T','3T'].forEach(function(t){ for(var ap in best[t]) out[t][ap]=best[t][ap].n; });
+    ['1T','2T','3T'].forEach(function(t){ EX_DIA[t]={}; for(var ap in best[t]){ out[t][ap]=best[t][ap].n; EX_DIA[t][ap]=best[t][ap].d||null; } });
     return out;
   }
   function hayExamen(ex,t){ return ORDEN_EX.some(function(ap){ return ex[t][ap]!=null; }); }
@@ -5990,8 +5992,8 @@ function showEnig(kind){
     ['1T','2T','3T'].forEach(function(t){
       if(!hayExamen(ex,t)) return;
       var x=X(Date.parse(FIN_T[t]));
-      ORDEN_EX.forEach(function(ap){ var v=ex[t][ap]; if(v==null) return;
-        s+='<circle cx="'+x.toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="8.5" fill="'+APARTADOS[ap].color+'" stroke="#000" stroke-width="1.2" stroke-opacity=".5"><title>Examen '+t+' · '+esc(APARTADOS[ap].label)+' · '+f2(v)+'</title></circle>'; });
+      ORDEN_EX.forEach(function(ap){ var v=ex[t][ap]; if(v==null) return; var dd=(EX_DIA[t]||{})[ap], xx=(dd&&isFinite(Date.parse(dd)))?X(Date.parse(dd)):x;
+        s+='<circle cx="'+xx.toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="8.5" fill="'+APARTADOS[ap].color+'" stroke="#000" stroke-width="1.2" stroke-opacity=".5"><title>Examen '+t+' · '+esc(APARTADOS[ap].label)+(dd?' · '+fFecha(dd):'')+' · '+f2(v)+'</title></circle>'; });
     });
     s+='</svg>';
     var ley=ORDEN_CL.map(function(ap){ return '<span class="mr-chip" style="--apc:'+APARTADOS[ap].color+'">'+esc(APARTADOS[ap].label)+'</span>'; }).join('')
