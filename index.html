@@ -5854,6 +5854,19 @@ function showEnig(kind){
     return out;
   }
   function hayExamen(ex,t){ return ORDEN_EX.some(function(ap){ return ex[t][ap]!=null; }); }
+  /* (3-dic-2026, Iago) Media de clase de cada apartado para ponerla bajo el examen de cada trimestre, con la
+     MISMA regla que la columna «Media clase» del Diario: 1T = notas del 1T; 2T = 1T + 2T; 3T = las de todo el
+     curso (acumulada). La entonación atonal no tiene notas de clase: no lleva nada. */
+  function mediasClaseT(){
+    var HASTA={ '1T':['1T'], '2T':['1T','2T'], '3T':['1T','2T','3T'] }, out={ '1T':{}, '2T':{}, '3T':{} };
+    var ss=sesiones();
+    ['1T','2T','3T'].forEach(function(t){
+      var suma={}, cnt={};
+      ss.forEach(function(s){ if(HASTA[t].indexOf(s.trim)<0) return; suma[s.ap]=(suma[s.ap]||0)+s.nota; cnt[s.ap]=(cnt[s.ap]||0)+1; });
+      for(var k in suma) out[t][k]=suma[k]/cnt[k];
+    });
+    return out;
+  }
   /* Actitud del trimestre: si no está escrita, se arrastra la del trimestre anterior (regla del Diario) */
   function actitudDe(ex,t){
     var orden=['1T','2T','3T'], i=orden.indexOf(t);
@@ -5928,11 +5941,16 @@ function showEnig(kind){
       +'<div class="mr-lista">'+lista+'</div></section>';
   }
   function bloqueExamenes(ex){
-    var p=pesosCurso();
+    var p=pesosCurso(), mc=mediasClaseT();
     var filas=['1T','2T','3T'].map(function(t){
       if(!hayExamen(ex,t)) return '<div class="mr-ex vacio"><span class="mr-extrim">'+t+'</span><span class="mr-ex-pend">Todavía no hay examen de este trimestre.</span></div>';
       var cel=ORDEN_EX.map(function(ap){ var v=ex[t][ap], a=APARTADOS[ap];
-        return '<div class="mr-ap'+((v!=null&&v<5)?' mr-ap-susp':'')+'" style="--apc:'+a.color+'"><div class="mr-ap-l">'+esc(a.label)+'</div><div class="mr-ap-n" style="color:'+colorNota(v)+'">'+f2(v)+'</div></div>'; }).join('');
+        /* (3-dic-2026, Iago) debajo de la nota del examen, discreto, «clase: 7,32»: tu media de clase de ese
+           apartado en ese trimestre (sin flechas). La entonación atonal no tiene notas de clase: no lleva nada. */
+        var cl=(ap==='entonacion_atonal') ? null : (mc[t][ap]!=null ? mc[t][ap] : null);
+        return '<div class="mr-ap mr-ap-'+ap+((v!=null&&v<5)?' mr-ap-susp':'')+'" style="--apc:'+a.color+'"'+(cl!=null?' title="Tu media de clase de '+esc(a.label)+' en el '+t+': '+f2(cl)+'"':'')+'><div class="mr-ap-l">'+esc(a.label)+'</div>'
+          +'<div class="mr-ap-n" style="color:'+colorNota(v)+'">'+f2(v)+'</div>'
+          +(cl!=null ? '<div class="mr-ap-cl">clase: '+f2(cl)+'</div>' : '')+'</div>'; }).join('');
       return '<div class="mr-ex"><span class="mr-extrim">'+t+'</span><div class="mr-aps">'+cel+'</div></div>';
     }).join('');
     return '<section class="mr-card"><div class="mr-ctit"><span>Resultados de los exámenes</span><span class="mr-pct">'+pc(p.examen)+'</span></div>'
@@ -6313,8 +6331,13 @@ function showEnig(kind){
       +'.mr-ap{background:var(--apc) !important;border:0 !important;border-radius:10px !important}'
       +'.mr-ap-l{color:#fff !important;opacity:.92}'
       +'.mr-ap-n{color:#fff !important}'
-      +'.mr-ap-susp{background:var(--mr-pc2) !important;box-shadow:inset 0 0 0 2px var(--apc) !important}'
-      +'.mr-ap-susp .mr-ap-n{color:#ff4d5e !important}.mr-ap-susp .mr-ap-l{color:var(--apc) !important}'
+      /* (3-dic-2026, Iago: «hay que ser coherente, las notas del examen son celdas opacas») el examen suspenso
+         sigue con la celda rellena del color del apartado; solo el número va en rojo oscuro (en Atonal, azul
+         oscuro, rojo claro para que se lea). */
+      +'.mr-ap-susp .mr-ap-n{color:#7f1d1d !important}'
+      +'.mr-ap-susp.mr-ap-entonacion_atonal .mr-ap-n{color:#ffb3b3 !important}'
+      /* (3-dic-2026) debajo de cada examen, «clase: X» (tu media de clase de ese apartado en ese trimestre), discreto */
+      +'.mr-ap-cl{font-size:10px;font-weight:800;line-height:1.1;margin-top:3px;color:#fff;opacity:.82;font-variant-numeric:tabular-nums;white-space:nowrap}'
       +'.mr-marca.cinco{background:#facc15 !important;color:#1a1400 !important}'
       +'.mr-bol{background:var(--mr-pc2) !important;border-radius:12px !important}'
       +'.mr-marca.nula{background:var(--mr-pc2) !important}'
