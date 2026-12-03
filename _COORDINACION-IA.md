@@ -2236,3 +2236,4 @@ SIEMPRE sobre la versión del último commit y, al acabar, cambia tu línea a «
 - 3-dic-2026 18:01 · EN CURSO · Claude (conversación larga de Iago, Opus) · index.html (intro activa): no sale en semanas con las dos clases marcadas Exámenes / Vemos Hamilton / No hay clase. Base 0ce27bd.
 - 3-dic-2026 18:04 · HECHO · Claude (conversación larga de Iago, Opus) · commit 8f2ded1 vivo en gp.lmathome.es (intro activa fuera en semanas con las dos clases fuera). Deshacer: git revert 8f2ded1.
 - 3-dic-2026 18:46 · EN CURSO · Claude (conversación larga de Iago, Opus) · index.html: MI_ACT_URL v=2026-12-03a (Mi actitud con la nota base de Iago). Base a54fc21.
+- 3-dic-2026 18:50 · HECHO · Claude (conversación larga de Iago, Opus) · commit 5d41bf9 vivo (Mi actitud v=2026-12-03a). Deshacer: git revert 5d41bf9.
