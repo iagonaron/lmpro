@@ -10090,7 +10090,7 @@ window.DictadoClase = (function(){
 
   async function consulta(){
     var iw=isoWeek(semanaDocenteRef());
-    var url=SBU+'/rest/v1/semanas?select=curso,bloques_data'+
+    var url=SBU+'/rest/v1/semanas?select=curso,bloques_data,excepciones'+
       '&anio=eq.'+iw.anio+'&semana_iso=eq.'+iw.semana+
       '&curso=in.('+CURSOS.join(',')+')&order=curso.asc';
     var r=await fetch(url,{headers:{'apikey':SBK,'Authorization':'Bearer '+SBK,'Cache-Control':'no-cache'}});
@@ -10098,6 +10098,10 @@ window.DictadoClase = (function(){
     var rows=await r.json();
     var out=[];
     (rows||[]).forEach(function(f){
+      /* (3-dic-2026, Iago) «si yo una semana marco exámenes o Hamilton… no puede haber nada que avance»: con las dos clases
+         marcadas (Exámenes, Vemos Hamilton, No hay clase) la semana no tiene intro activa */
+      var ex=f.excepciones||{}, fu=function(c){ var t=ex[c]&&ex[c].tipo; return !!t && t!=='ev_inicial'; };
+      if(fu('c1') && fu('c2')) return;
       var bd=f.bloques_data||{};
       var ir=bd.__introRitmo;                                       /* grado elemental */
       var carta=(ir && ir.carta) ? ir.carta : bd.__carta_ritmo;     /* profesional */
