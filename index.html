@@ -5791,6 +5791,11 @@ function showEnig(kind){
   }
   function num(v){ return (v==null||v==='')?null:(isFinite(Number(v))?Number(v):null); }
   /* Sesiones de clase normalizadas {ap, fecha, trim, leccion, nota}, orden cronológico */
+  /* (4-dic-2026, Iago) FICHA NO ENTREGADA EN PLAZO: su 0 lo pone el barrido (digital → fila suite_ficha_cero; papel →
+     no_entrego, cuando la RPC lo traiga). Solo se ACLARA («no entregada» y aspa en la gráfica); la nota y la media no cambian. */
+  function noEntregada(e, ap, n){
+    try { return ap==='teoria' && n===0 && (e.source_table==='suite_ficha_cero' || e.no_entrego===true || e.no_entrego==='true'); } catch(x){ return false; }
+  }
   function sesiones(){
     var out=[];
     (_st.rows||[]).forEach(function(e){
@@ -5800,7 +5805,8 @@ function showEnig(kind){
       var ap=apartadoDe(e), n=num(e.nota_final);
       /* (26-nov-2026, Iago) «Ver ficha corregida»: las fichas digitales llevan su entrega (ficha:cuenta) para abrir la corrección */
       if(ap && ORDEN_CL.indexOf(ap)>=0 && n!=null) out.push({ ap:ap, fecha:e.fecha||null, trim:e.trimestre||null, leccion:e.leccion, nota:n,
-        rev:(e.source_table==='suite_ficha_entrega' && /^[0-9a-f-]{36}:[0-9a-f-]{36}$/i.test(String(e.source_id||'')))?String(e.source_id):null });
+        rev:(e.source_table==='suite_ficha_entrega' && /^[0-9a-f-]{36}:[0-9a-f-]{36}$/i.test(String(e.source_id||'')))?String(e.source_id):null,
+        ne:noEntregada(e, ap, n) });
       var ap2=apSecundario(e), n2=num(e.nota_secundaria);
       if(ap2 && ORDEN_CL.indexOf(ap2)>=0 && n2!=null) out.push({ ap:ap2, fecha:e.fecha||null, trim:e.trimestre||null, leccion:e.leccion, nota:n2 });
     });
@@ -5931,7 +5937,7 @@ function showEnig(kind){
               +'<span class="mr-fsub mr-fsub-ini">Ev. inicial (no cuenta para la media)</span></span>'
               +'<span class="mr-fnota" style="color:'+colorNota(s.nota)+'">'+f2(s.nota)+'</span></div>'; }
           return '<div class="mr-fila" style="--apc:'+a.color+'"><span class="mr-barrita"></span>'
-            +'<span class="mr-fmeta"><span class="mr-flec">'+esc(etiquetaLeccion(s))+'</span>'
+            +'<span class="mr-fmeta"><span class="mr-flec">'+esc(etiquetaLeccion(s))+(s.ne?'<span class="mr-ne">no entregada</span>':'')+'</span>'
             +'<span class="mr-fsub">'+esc(a.label)+' · '+fFecha(s.fecha)+'</span></span>'
             +'<span class="mr-fnota" style="color:'+colorNota(s.nota)+'">'+f2(s.nota)+'</span>'
             +(s.rev ? '<button type="button" class="mr-verficha" data-rev="'+esc(s.rev)+'" title="Ver tu ficha corregida">Ver ficha corregida ›</button>' : '')+'</div>'; }).join('')
@@ -5992,11 +5998,16 @@ function showEnig(kind){
     for(var d=new Date(s0,8,1); d.getTime()<=mx; d.setMonth(d.getMonth()+1)){
       s+='<text x="'+X(Math.max(mn,d.getTime())).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="10.5" fill="var(--mr-dim2)">'+M[d.getMonth()]+'</text>';
     }
+    var hayNE=false;
     ORDEN_CL.forEach(function(ap){
       var l=ss.filter(function(x){ return x.ap===ap && x.fecha && isFinite(Date.parse(x.fecha)); }); if(!l.length) return;
       var col=APARTADOS[ap].color;
       s+='<path d="'+l.map(function(x,i){ return (i?'L':'M')+X(Date.parse(x.fecha)).toFixed(1)+' '+Y(x.nota).toFixed(1); }).join(' ')+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>';
-      l.forEach(function(x){ s+='<circle cx="'+X(Date.parse(x.fecha)).toFixed(1)+'" cy="'+Y(x.nota).toFixed(1)+'" r="4.2" style="fill:var(--mr-pc)" stroke="'+col+'" stroke-width="2.2"><title>'+esc(APARTADOS[ap].label)+' · '+esc(etiquetaLeccion(x))+' · '+fFecha(x.fecha)+' · '+f2(x.nota)+'</title></circle>'; });
+      l.forEach(function(x){
+        if(x.ne){ hayNE=true; var cx=X(Date.parse(x.fecha)), cy=Y(x.nota), q=4.4;   /* (4-dic-2026) ficha no entregada: aspa */
+          s+='<path class="mr-g-ne" d="M'+(cx-q).toFixed(1)+' '+(cy-q).toFixed(1)+'L'+(cx+q).toFixed(1)+' '+(cy+q).toFixed(1)+'M'+(cx+q).toFixed(1)+' '+(cy-q).toFixed(1)+'L'+(cx-q).toFixed(1)+' '+(cy+q).toFixed(1)+'" fill="none" stroke="'+col+'" stroke-width="2.4" stroke-linecap="round"><title>'+esc(APARTADOS[ap].label)+' · '+esc(etiquetaLeccion(x))+' · '+fFecha(x.fecha)+' · '+f2(x.nota)+' · no entregada</title></path>';
+          return; }
+        s+='<circle cx="'+X(Date.parse(x.fecha)).toFixed(1)+'" cy="'+Y(x.nota).toFixed(1)+'" r="4.2" style="fill:var(--mr-pc)" stroke="'+col+'" stroke-width="2.2"><title>'+esc(APARTADOS[ap].label)+' · '+esc(etiquetaLeccion(x))+' · '+fFecha(x.fecha)+' · '+f2(x.nota)+'</title></circle>'; });
     });
     /* (1-oct-2026) Ev. Inicial: un ROMBO suelto en su fecha, del color del apartado, sin unir a la línea */
     var rombo=function(cx,cy,r){ return 'M'+cx.toFixed(1)+' '+(cy-r).toFixed(1)+'L'+(cx+r).toFixed(1)+' '+cy.toFixed(1)+'L'+cx.toFixed(1)+' '+(cy+r).toFixed(1)+'L'+(cx-r).toFixed(1)+' '+cy.toFixed(1)+'Z'; };
@@ -6019,7 +6030,8 @@ function showEnig(kind){
     var ley=ORDEN_CL.map(function(ap){ return '<span class="mr-chip" style="--apc:'+APARTADOS[ap].color+'">'+esc(APARTADOS[ap].label)+'</span>'; }).join('')
       +(ORDEN_EX.indexOf('entonacion_atonal')>=0 ? '<span class="mr-chip" style="--apc:'+APARTADOS.entonacion_atonal.color+'">'+esc(APARTADOS.entonacion_atonal.label)+' (solo examen)</span>' : '')
       +'<span class="mr-chip mr-chip-forma" style="--apc:var(--mr-dim)"><i class="mr-f-clase"></i>clase</span><span class="mr-chip mr-chip-forma" style="--apc:var(--mr-dim)"><i class="mr-f-ex"></i>examen</span>'
-      +(hayIni ? '<span class="mr-chip mr-chip-forma" style="--apc:var(--mr-dim)"><i class="mr-f-ini"></i>evaluación inicial (no cuenta para la media)</span>' : '');
+      +(hayIni ? '<span class="mr-chip mr-chip-forma" style="--apc:var(--mr-dim)"><i class="mr-f-ini"></i>evaluación inicial (no cuenta para la media)</span>' : '')
+      +(hayNE ? '<span class="mr-chip mr-chip-forma" style="--apc:var(--mr-dim)"><i class="mr-f-ne" style="color:'+APARTADOS.teoria.color+'">×</i>ficha no entregada</span>' : '');
     return '<section class="mr-card mr-graf"><div class="mr-ctit"><span>Tu evolución durante el curso</span><span class="mr-ctit-r">14 sep → 15 jun</span></div>'
       +'<div class="mr-graf-svg">'+s+'</div><div class="mr-ley">'+ley+'</div></section>';
   }
@@ -6350,6 +6362,7 @@ function showEnig(kind){
       +'.mr-f-ex{display:inline-block;width:12px;height:12px;border-radius:50%;background:currentColor}'
       /* (1-oct-2026) Ev. Inicial: rombo (leyenda y lista) y fila de contorno discontinuo */
       +'.mr-f-ini{display:inline-block;width:9px;height:9px;border:2px solid currentColor;box-sizing:border-box;transform:rotate(45deg);margin:0 2px;flex:none}'
+      +'.mr-f-ne{font-style:normal;font-weight:900;font-size:15px;line-height:10px;margin:0 1px;flex:none}.mr-ne{margin-left:7px;font-size:10.5px;font-weight:600;color:var(--mr-dim)}'   /* (4-dic-2026) ficha no entregada */
       +'.mr-flec .mr-f-ini{margin:0 8px 0 2px;vertical-align:1px;color:var(--apc);border-color:var(--apc) !important}'
       +'.mr-fila.mr-fila-ini{border-style:dashed !important}'
       +'.mr-fila-ini .mr-fsub-ini{white-space:normal;color:var(--mr-dim) !important;font-weight:700}'

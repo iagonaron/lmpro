@@ -2241,3 +2241,4 @@ SIEMPRE sobre la versión del último commit y, al acabar, cambia tu línea a «
 - 3-dic-2026 21:23 · HECHO · Claude (conversación larga de Iago, Opus) · commit bd6f77a vivo (Mis resultados: lupa del examen de teoría y dictado). Deshacer: git revert bd6f77a.
 - 3-dic-2026 22:16 · EN CURSO · Claude (conversación larga de Iago, Opus) · actitud = palabra + nota con 2 decimales y escala del Diario (index.html). Base fac6ab0.
 - 3-dic-2026 22:19 · HECHO · Claude (conversación larga de Iago, Opus) · commit 1ee7953 vivo (actitud = palabra + nota con 2 decimales). Deshacer: git revert 1ee7953.
+- 4-dic-2026 12:41 · EN CURSO · Claude (conversación larga de Iago, Opus) · Mis resultados: rótulo «no entregada» y aspa en la gráfica en las fichas con 0 por no entregar en plazo (index.html, solo presentación). Base 2a41747.
