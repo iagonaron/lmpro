@@ -1,0 +1,28 @@
+/* (4-dic-2026, Iago) Aviso único: «Hemos actualizado la información de privacidad (versión 2)».
+   Sale una sola vez por navegador; «Entendido» lo guarda. Aditivo: quitar la línea <script> lo desactiva. */
+(function(){
+  try{
+    var KEY='lm_privacidad_visto', V='v2';
+    try{ if(localStorage.getItem(KEY)===V) return; }catch(e){}
+    function pintar(){
+      try{
+        if(document.getElementById('lm-aviso-priv')) return;
+        var d=document.createElement('div'); d.id='lm-aviso-priv';
+        d.setAttribute('role','dialog'); d.setAttribute('aria-label','Información de privacidad actualizada');
+        d.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483000;'+
+          'max-width:min(560px,calc(100vw - 32px));box-sizing:border-box;padding:14px 16px;border-radius:12px;'+
+          'background:rgba(14,18,32,.94);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.45);'+
+          'color:#eef2fb;font:14px/1.45 "Helvetica Neue",Arial,system-ui,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap';
+        var t=document.createElement('div'); t.style.cssText='flex:1 1 260px;min-width:0';
+        t.innerHTML='<b>Hemos actualizado la información de privacidad</b> (versión 2): el portal es voluntario, ya no se usan fotografías y explicamos mejor qué se guarda y quién lo ve.';
+        var a=document.createElement('a'); a.href='politica-privacidad.html'; a.target='_blank'; a.rel='noopener'; a.textContent='Leer';
+        a.style.cssText='color:#eef2fb;text-decoration:none;border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:7px 12px;font-weight:600';
+        var b=document.createElement('button'); b.type='button'; b.textContent='Entendido';
+        b.style.cssText='background:#eef2fb;color:#0e1220;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer';
+        b.onclick=function(){ try{ localStorage.setItem(KEY,V); }catch(e){} try{ d.remove(); }catch(e){ d.style.display='none'; } };
+        d.appendChild(t); d.appendChild(a); d.appendChild(b); document.body.appendChild(d);
+      }catch(e){}
+    }
+    if(document.readyState==='complete') setTimeout(pintar,2500); else window.addEventListener('load',function(){ setTimeout(pintar,2500); });
+  }catch(e){}
+})();
