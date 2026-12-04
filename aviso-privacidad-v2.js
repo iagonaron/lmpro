@@ -14,7 +14,7 @@
           'background:rgba(14,18,32,.94);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.45);'+
           'color:#eef2fb;font:14px/1.45 "Helvetica Neue",Arial,system-ui,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap';
         var t=document.createElement('div'); t.style.cssText='flex:1 1 260px;min-width:0';
-        t.innerHTML='<b>Hemos actualizado la información de privacidad</b> (versión 2): el portal es voluntario, ya no se usan fotografías y explicamos mejor qué se guarda y quién lo ve.';
+        t.innerHTML='<b>Hemos actualizado la información de privacidad</b> (versión 2): el portal es voluntario y explicamos mejor qué se guarda y quién lo ve.';
         var a=document.createElement('a'); a.href='politica-privacidad.html'; a.target='_blank'; a.rel='noopener'; a.textContent='Leer';
         a.style.cssText='color:#eef2fb;text-decoration:none;border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:7px 12px;font-weight:600';
         var b=document.createElement('button'); b.type='button'; b.textContent='Entendido';
