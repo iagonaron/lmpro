@@ -2244,3 +2244,4 @@ SIEMPRE sobre la versión del último commit y, al acabar, cambia tu línea a «
 - 4-dic-2026 12:41 · EN CURSO · Claude (conversación larga de Iago, Opus) · Mis resultados: rótulo «no entregada» y aspa en la gráfica en las fichas con 0 por no entregar en plazo (index.html, solo presentación). Base 2a41747.
 - 4-dic-2026 12:43 · HECHO · Claude (conversación larga de Iago, Opus) · commit 7c18554 vivo (Mis resultados: «no entregada» en fichas con 0 por no entregar; las de papel saldrán cuando la RPC traiga no_entrego). Deshacer: git revert 7c18554.
 - 4-dic-2026 14:30 · EN CURSO · Claude (conversación larga de Iago, Opus) · Política de privacidad v2 (politica-privacidad.html) + aviso único aviso-privacidad-v2.js (index.html +1 línea). Base c1ed55a.
+- 4-dic-2026 14:38 · HECHO · Claude (conversación larga de Iago, Opus) · commit 4afa540 vivo (política de privacidad v2 + aviso único). Deshacer: git revert 4afa540.
