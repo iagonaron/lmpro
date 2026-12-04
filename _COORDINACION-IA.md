@@ -981,8 +981,8 @@ SIEMPRE sobre la versión del último commit y, al acabar, cambia tu línea a «
   LMEAVathome, que parta de 60f6720 / 4d4d466; las fases del quiz, de 1b8b99d.
 - 15-oct 23:23 · Fichas y rediseño · HECHO (sin EN CURSO aparte; comprobado justo antes que LMEAVathome seguía en edd4fdf) ·
   PENDIENTES DE IAGO («termina lo pendiente»): (1) MOROSOS DEL PORTAL (GE y GP), «más estrechos, primer apellido entero»: la
-  lista mide 360 px (antes 430) y, si un nombre no cabe, se abrevian los demás apellidos y nunca el primero («Margarita
-  Fernández de N. L.»; el entero, en el title). piel/apps/portal.js (morAcortar; arrancarTictac va antes de pintar, para
+  lista mide 360 px (antes 430) y, si un nombre no cabe, se abrevian los demás apellidos y nunca el primero («Ana Pérez de
+ C. R.»; el entero, en el title). piel/apps/portal.js (morAcortar; arrancarTictac va antes de pintar, para
   medir con su CSS) y portal.css. LMEAVathome 9bdfa93. Deshacer: esos dos de edd4fdf. El logo que baja con la escaleta ya
   estaba (escaleta.js: .hero margin-top 64px con la tarjeta). (2) NOMBRES LARGOS en las correcciones de ritmo, entonación y
   ritmo entonado, como en el dictado GE: nombres-cortos-15oct.js (nuevo) y una línea en index.html. Netlify ritmoelemental
@@ -2248,3 +2248,4 @@ SIEMPRE sobre la versión del último commit y, al acabar, cambia tu línea a «
 - 4-dic-2026 14:52 · EN CURSO → HECHO al verificar · Claude (conversación larga de Iago, Opus) · aviso de privacidad v2: ancho completo en móvil (aviso-privacidad-v2.js + index ?v=2). Deshacer: git revert de este commit.
 - 4-dic-2026 14:55 · HECHO · Claude (conversación larga de Iago, Opus) · commit 61bc6b8 vivo (aviso de privacidad v2, ancho completo en móvil). Deshacer: git revert 61bc6b8.
 - 4-dic-2026 15:07 · EN CURSO → HECHO al verificar · Claude (conversación larga de Iago, Opus) · política v2: quitar «ya no se tratan/usan fotografías» del pie y del aviso (lo pidió Iago; queda «No se tratan fotografías» en Datos tratados). Deshacer: git revert de este commit.
+- 4-dic-2026 19:57 · HECHO · Claude (conversación larga de Iago, Opus) · limpieza de nombres de alumnos en comentarios y textos (lista 10-NOMBRES-EN-CODIGO-PUBLICO.md de SEGURIDAD). Solo comentarios y el aviso de la escaleta (iniciales); sin cambios de funcionamiento. Deshacer: git revert de este commit.

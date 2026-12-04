@@ -9771,7 +9771,7 @@ window.DictadoClase = (function(){
             (a los de digital no se les guarda nada, y si vuelve a digital se quita la marca). */
          try{ var kf='lmpro_fmt_'+id; if(_estado.formato==='papel' && _estado.elegido){ if(localStorage.getItem(kf)!=='papel') localStorage.setItem(kf,'papel'); } else if(localStorage.getItem(kf)!=null) localStorage.removeItem(kf); }catch(e2){}
     }catch(e){
-      /* (27-sep-2026, Iago) Caso Sergio: si falla la lectura del formato, un alumno que en ESTE aparato
+      /* (27-sep-2026, Iago) Caso de un alumno: si falla la lectura del formato, un alumno que en ESTE aparato
          ya constaba de PAPEL sigue como papel (antes pasaba a digital: veía la ficha digital con su
          cuenta atrás y el «0» del tiempo extra). Sin esa marca, igual que antes. Se vuelve a leer en
          cuanto se pueda. Para quitarlo: dejar aquí solo «_estado={formato:'digital',elegido:true,error:true};»,
