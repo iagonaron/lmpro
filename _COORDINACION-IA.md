@@ -2246,3 +2246,4 @@ SIEMPRE sobre la versión del último commit y, al acabar, cambia tu línea a «
 - 4-dic-2026 14:30 · EN CURSO · Claude (conversación larga de Iago, Opus) · Política de privacidad v2 (politica-privacidad.html) + aviso único aviso-privacidad-v2.js (index.html +1 línea). Base c1ed55a.
 - 4-dic-2026 14:38 · HECHO · Claude (conversación larga de Iago, Opus) · commit 4afa540 vivo (política de privacidad v2 + aviso único). Deshacer: git revert 4afa540.
 - 4-dic-2026 14:52 · EN CURSO → HECHO al verificar · Claude (conversación larga de Iago, Opus) · aviso de privacidad v2: ancho completo en móvil (aviso-privacidad-v2.js + index ?v=2). Deshacer: git revert de este commit.
+- 4-dic-2026 14:55 · HECHO · Claude (conversación larga de Iago, Opus) · commit 61bc6b8 vivo (aviso de privacidad v2, ancho completo en móvil). Deshacer: git revert 61bc6b8.
