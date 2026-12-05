@@ -1269,6 +1269,15 @@ body.tester-sin-by .topbar-right .by{display:none}
       <p>El nº de expediente no coincide con la lista de clase (o aún no está cargado), así que tu profesor <b>Iago</b> recibirá tu solicitud y la validará a mano. <b>En cuanto te valide, la próxima vez que entres verás la confirmación</b> y tendrás acceso a todas las funciones de LM at home.<br>Mientras tanto, puedes usar las apps como invitado.</p>
       <button class="gate-go" onclick="continuarComoInvitadoPend()">Continuar</button>
     </div>
+    <!-- (5-dic-2026, Iago, protección de datos · decisiones 151, 158 y 160) cuenta de BAJA: antes se veía el panel de «pendiente» -->
+    <div id="alumnoBaja" style="display:none">
+      <div class="gm-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
+      </div>
+      <h3>Cuenta de baja</h3>
+      <p>Tu cuenta del portal está <b>de baja</b>. Puedes seguir usando las apps como invitado; las fichas las haces en papel y <b>no afecta a tu nota</b>.<br>Para volver, tu familia (o tú, si eres mayor de edad) puede pedírselo a tu profesor por CentrosNET.</p>
+      <button class="gate-go" onclick="continuarComoInvitadoPend()">Continuar como invitado</button>
+    </div>
     <!-- (5-dic-2026, Iago, protección de datos) enlace fijo a la privacidad en la portada: antes solo salía en el aviso y en el alta -->
     <p class="gate-priv">Darte de alta es voluntario:<br>no hacerlo no supone ningún perjuicio en la calificación.<br><a href="politica-privacidad.html" target="_blank" rel="noopener">Privacidad y protección de datos</a></p>
   </div>
@@ -1376,6 +1385,42 @@ body.tester-sin-by .topbar-right .by{display:none}
     Material complementario de apoyo al trabajo de clase de grado profesional; no sustituye la enseñanza presencial. Proyecto educativo sin ánimo de lucro, en constante revisión y orientado a la programación del centro. Al ser una primera versión, puede contener algún error: disculpa las molestias y gracias por la confianza.
   </p>
 
+  <!-- (5-dic-2026, Iago, protección de datos · decisiones 151, 158 y 160) BAJA DEL PORTAL. El enlace solo abre un cartel que informa:
+       desde aquí no se da de baja a nadie. La baja la confirma el profesor cuando la familia se lo pide por CentrosNET. -->
+  <p class="foot-legal" id="foot-baja" style="display:none;text-align:center;margin:10px auto 18px;font-size:11px;line-height:1.6;color:var(--muted2);opacity:.85">
+    <a href="#" onclick="LMBaja.abrir();return false" style="color:inherit;text-decoration:underline;text-underline-offset:2px">Darme de baja del portal</a>
+  </p>
+  <script>
+  window.LMBaja=(function(){
+    var c=null;
+    function cerrar(){ if(c&&c.parentNode) c.parentNode.removeChild(c); c=null; document.removeEventListener('keydown',tecla); }
+    function tecla(e){ if(e.key==='Escape') cerrar(); }
+    function abrir(){
+      if(c) return;
+      c=document.createElement('div'); c.id='lm-baja'; c.setAttribute('role','dialog'); c.setAttribute('aria-modal','true'); c.setAttribute('aria-label','Darte de baja del portal');
+      c.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,8,18,.88);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
+      var li='margin:0 0 9px;padding-left:22px;position:relative;font-size:14.5px;line-height:1.45';
+      var pt='<span style="position:absolute;left:4px;top:0;color:#8fa2e0">·</span>';
+      c.innerHTML='<div style="width:460px;max-width:100%;max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;padding:24px 24px 20px;border-radius:14px;border:1.5px solid rgba(255,255,255,.22);background:#0e1324;color:#e6ebff;box-shadow:0 24px 70px rgba(0,0,0,.6);text-align:left">'+
+        '<div style="font-size:19px;font-weight:800;color:#fff;margin-bottom:14px">Darte de baja del portal</div>'+
+        '<div style="'+li+'">'+pt+'Dejarás de entrar con tu cuenta. Podrás seguir usando el portal como invitado.</div>'+
+        '<div style="'+li+'">'+pt+'Las fichas pasarás a hacerlas en papel.</div>'+
+        '<div style="'+li+'">'+pt+'<b style="color:#fff">No afecta a tu nota:</b> lo que cuente para nota se te dará en papel.</div>'+
+        '<div style="'+li+'">'+pt+'Tus notas anteriores se conservan.</div>'+
+        '<div style="'+li+'">'+pt+'Es reversible: puedes volver cuando quieras, pidiéndoselo a tu profesor.</div>'+
+        '<div style="margin:16px 0 18px;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);font-size:14px;line-height:1.5"><b style="color:#fff">Cómo se pide:</b> tu familia (o tú, si eres mayor de edad) envía un mensaje a tu profesor por CentrosNET. Este cartel solo informa: desde aquí no se da de baja a nadie.</div>'+
+        '<button type="button" data-ok style="display:block;width:100%;padding:12px;border-radius:10px;border:0;background:#fff;color:#12162b;font-size:15.5px;font-weight:800;cursor:pointer">Entendido</button>'+
+        '</div>';
+      c.onclick=function(e){ if(e.target===c) cerrar(); };
+      (document.body||document.documentElement).appendChild(c);
+      c.querySelector('[data-ok]').onclick=cerrar;
+      document.addEventListener('keydown',tecla);
+      try{ c.querySelector('[data-ok]').focus(); }catch(e){}
+    }
+    return { abrir:abrir, cerrar:cerrar };
+  })();
+  </script>
+
 </div>
 <div class="enig-backdrop" id="enigBackdrop" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="enig-modal" id="enigModal">
@@ -1435,7 +1480,7 @@ async function callRPC(fn, args){
 
 // ---- Cambio de panel dentro de la tarjeta del gate ----
 function mostrarPanel(id){
-  ['gateMobile','alumnoLogin','alumnoRegistro','alumnoPendiente','alumnoReset'].forEach(p=>{
+  ['gateMobile','alumnoLogin','alumnoRegistro','alumnoPendiente','alumnoBaja','alumnoReset'].forEach(p=>{
     const el=document.getElementById(p); if(el) el.style.display=(p===id)?'':'none';
   });
 }
@@ -1715,6 +1760,7 @@ async function alumnoEntrar(){
   setSession({ id:r.id, nombre:r.nombre, estado:r.estado, alumno_canon_id:r.alumno_canon_id, grupo_id:r.grupo_id, recordar });   // FP5: la contraseña ya no se guarda en el dispositivo
   if(r.estado==='validado'){ unlockGateAlumno(reciénValidado ? ()=>mostrarBienvenidaValidada(r.nombre) : null); }
   else if(r.estado==='rechazado'){ err.textContent='Tu solicitud no fue aceptada. Habla con Iago en clase.'; }
+  else if(r.estado==='baja'){ mostrarPanel('alumnoBaja'); }   // (5-dic-2026) cuenta de baja: su propio panel, no el de «pendiente»
   else { mostrarPanel('alumnoPendiente'); formatoEnEspera(r.id); }   // pendiente (14-oct-2026: + digital o papel si aún no lo eligió)
 }
 function alumnoCerrarSesion(){
@@ -1874,7 +1920,7 @@ function submitGate(){
       // (30-sep-2026, Iago) ya entró en ESTA pestaña (vuelve de una app a la portada): ni puerta ni contraseña
       if(yaDentro()){ saltarGate(); return; }
       const s2=getSession();
-      if(s2 && s2.id){ abrirLogin(); }
+      if(s2 && s2.id){ abrirLogin(); if(s2.estado==='baja') mostrarPanel('alumnoBaja'); }   // (5-dic-2026) de baja: se le dice al abrir
       else if(remembered){ abrirInvitado(true); }   // invitado con contraseña recordada y sin cuenta
       else {   // 11-sep-2026: portada comprimida (dos puertas); se abre la última puerta usada en este dispositivo
         let puerta=null; try{ puerta=localStorage.getItem('lm_puerta'); }catch(e){}
@@ -3748,6 +3794,7 @@ function showEnig(kind){
   function pintarBienvenida(){
     var s=ses(), w=document.getElementById('portal-welcome');
     if(!w) return;
+    try{ var fb=document.getElementById('foot-baja'); if(fb) fb.style.display=(s && s.id && s.estado==='validado')?'':'none'; }catch(e){}   // (5-dic-2026) enlace «Darme de baja»: solo con cuenta validada
     var val=!!(s && s.id && s.estado==='validado');
     // (10-sep-2026) Solo alumnos validados: PreDict PRO Carrusel y los portales
     // interactivos (medallero) no existen para el invitado.
