@@ -9128,6 +9128,8 @@ window.DictadoClase = (function(){
   .tz-player{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:11px;
     border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);padding:7px 14px 7px 7px}
   .tz-player iframe{display:block;width:100%;height:80px;border:0;border-radius:12px}
+  .tz-fuera{display:block;width:100%;min-height:44px;padding:10px 14px;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+  .tz-fuera span{font-weight:400;opacity:.8}
   .tz-pp{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:none;cursor:pointer;color:#0b2a5a;
     background:linear-gradient(135deg,#ffffff,#c6dcff);box-shadow:0 5px 14px rgba(0,0,0,.28);
     display:flex;align-items:center;justify-content:center;transition:transform .14s}
@@ -9331,8 +9333,11 @@ window.DictadoClase = (function(){
              '<div class="tz-barra" id="tz-barra"><i id="tz-prog"></i></div></div>'+
              '<div class="tz-tiempo" id="tz-tiempo" title="Muestra de 30 segundos">0:00 / 0:30</div>';
     }
-    if(t.spotify_track_id) return '<iframe src="https://open.spotify.com/embed/track/'+esc(t.spotify_track_id)+'?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify"></iframe>';
-    return '<iframe src="https://widget.deezer.com/widget/dark/track/'+esc(t.track_id)+'?tracklist=false" allow="encrypted-media; clipboard-write" loading="lazy" title="Deezer"></iframe>';
+    /* (5-dic-2026, Iago, protección de datos) el reproductor de fuera ya no se carga solo: aparece un botón y solo al pulsarlo se conecta con el servicio de música */
+    var fuera = t.spotify_track_id
+      ? '<iframe src="https://open.spotify.com/embed/track/'+esc(t.spotify_track_id)+'?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Spotify"></iframe>'
+      : '<iframe src="https://widget.deezer.com/widget/dark/track/'+esc(t.track_id)+'?tracklist=false" allow="encrypted-media; clipboard-write" title="Deezer"></iframe>';
+    return '<button type="button" class="tz-fuera" data-f="'+esc(fuera)+'" onclick="this.outerHTML=this.getAttribute(\'data-f\')">▶ Escuchar <span>&middot; '+esc(t.titulo||'')+(t.artistas?' &middot; '+esc(t.artistas):'')+'</span></button>';
   }
   // (17-sep-2026) Los enlaces de audio de Deezer van FIRMADOS y caducan enseguida:
   // el lote se hace el viernes y el guardado ya da 403. Deezer no deja pedirlos
@@ -9374,7 +9379,8 @@ window.DictadoClase = (function(){
     /* Cada montaje trabaja con SU elemento de audio (la variable local «a») en
        vez de con la global: si entretanto llega otro montaje, éste se apaga solo
        (vivo()) en lugar de reventar. */
-    var a=new Audio(src); a.preload='metadata';
+    /* (5-dic-2026, Iago, protección de datos) preload 'none': no se pide nada al servicio de música hasta que se pulsa «escuchar» */
+    var a=new Audio(); a.preload='none'; a.src=src;
     AUDIO=a;
     function vivo(){ return AUDIO===a; }
     // (18-sep-2026, Iago) Red de seguridad: si el enlace firmado cae a mitad de
