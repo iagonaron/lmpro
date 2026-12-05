@@ -324,6 +324,7 @@ if(window.Sentry && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){
   /* ===== SUITE AT HOME · GP-A · trasplante del sistema de cuentas (r1) ===== */
   /* ===== Acceso de alumno (Suite at home) ===== */
   .gate-help{margin-top:12px;font-size:11.5px;color:var(--muted2);line-height:1.5}
+  .gate .gate-card p.gate-priv{margin:12px 0 -8px;text-align:center;font-size:11.5px;line-height:1.55;color:var(--muted2)}.gate-priv a{color:var(--muted2);text-decoration:underline;text-underline-offset:2px}.gate-priv a:hover{color:var(--ink,#fff)}
   .pw-salir{margin-left:8px;background:none;border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:2px 8px;font-size:10.5px;font-weight:700;color:var(--muted2);cursor:pointer;transition:all .15s}
   .pw-salir:hover{color:var(--ink);border-color:rgba(212,175,55,.6)}
   .gate-alt{margin-top:16px;padding-top:15px;border-top:1px solid var(--line)}
@@ -1221,9 +1222,9 @@ body.tester-sin-by .topbar-right .by{display:none}
       </div>
       <button class="gate-puerta" id="btnInvitado" onclick="abrirInvitado()">Acceder como invitado ▾</button>
         <div id="gatePass" style="display:none">
-          <p class="gate-mini" style="text-align:center;margin-top:12px">Como invitado tienes el <b>90%</b> de las funciones y puedes practicar libremente.</p>
+          <p class="gate-mini" style="text-align:center;margin-top:12px">Como invitado puedes practicar libremente. No necesitas cuenta y no se registra tu actividad.</p>
           <input class="gate-input" id="gateInput" type="password" placeholder="Contraseña del aula" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <div class="gate-help" style="margin-top:8px;text-align:center">¿No tienes la contraseña? Pídesela a cualquier profesor de Lenguaje Musical del CMUS A Coruña.</div>
+          <div class="gate-help" style="margin-top:8px;text-align:center">¿No tienes la contraseña? Pídesela a tu profesor.</div>
           <label class="gate-remember"><input type="checkbox" id="gateRemember"> Recordar en este dispositivo</label>
           <button class="gate-go" onclick="submitGate()">Entrar como invitado</button>
           <div class="gate-err" id="gateErr"></div>
@@ -1268,6 +1269,8 @@ body.tester-sin-by .topbar-right .by{display:none}
       <p>El nº de expediente no coincide con la lista de clase (o aún no está cargado), así que tu profesor <b>Iago</b> recibirá tu solicitud y la validará a mano. <b>En cuanto te valide, la próxima vez que entres verás la confirmación</b> y tendrás acceso a todas las funciones de LM at home.<br>Mientras tanto, puedes usar las apps como invitado.</p>
       <button class="gate-go" onclick="continuarComoInvitadoPend()">Continuar</button>
     </div>
+    <!-- (5-dic-2026, Iago, protección de datos) enlace fijo a la privacidad en la portada: antes solo salía en el aviso y en el alta -->
+    <p class="gate-priv">Darte de alta es voluntario:<br>no hacerlo no supone ningún perjuicio en la calificación.<br><a href="politica-privacidad.html" target="_blank" rel="noopener">Privacidad y protección de datos</a></p>
   </div>
 </div>
 <div class="veil"></div>
