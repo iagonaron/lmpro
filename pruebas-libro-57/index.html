@@ -1237,11 +1237,12 @@ window.SuiteTiempo=(function(){
   }
   function leerPrevio(){
     try{
-      fetch(SB+'/rest/v1/suite_actividad_tiempo?select=secs&cuenta_id=eq.'+encodeURIComponent(cuenta)+
-        '&tipo=eq.'+encodeURIComponent(tipo)+'&ref=eq.'+encodeURIComponent(ref),
-        {headers:{'apikey':AN,'Authorization':'Bearer '+AN}})
-      .then(function(r){ return r.ok?r.json():[]; })
-      .then(function(rows){ previo=(rows&&rows[0]&&rows[0].secs)||0; })
+      /* (7-dic-2026, SEGURIDAD 54b) el tiempo previo se pide por función, no leyendo la tabla: así la tabla se puede cerrar a la clave pública */
+      fetch(SB+'/rest/v1/rpc/suite_tiempo_leer',
+        {method:'POST',headers:{'apikey':AN,'Authorization':'Bearer '+AN,'Content-Type':'application/json'},
+         body:JSON.stringify({p_cuenta_id:cuenta,p_tipo:tipo,p_ref:ref})})
+      .then(function(r){ return r.ok?r.json():0; })
+      .then(function(v){ previo=(typeof v==='number'?v:0)||0; })
       .catch(function(){});
     }catch(e){}
   }
