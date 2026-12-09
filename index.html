@@ -1,6 +1,30 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>
+/* ===== (7-dic-2026, SEGURIDAD · decisiones 359–361 · documento 64) PASE DE CURSO · INTERRUPTOR =====================
+   activo:false → el portal funciona EXACTAMENTE como antes; nada de lo marcado «PASE» hace nada.
+   activo:true  → no hay cuentas personales. Quien tenía la sesión recordada y validada pasa a tener el PASE del curso
+   guardado en este aparato y se borran de él su nombre y su identificador; quien no, entra con el código del curso
+   (aquí solo está su huella). Con pase: lo del invitado + apuntes + medallas del curso + tareas de la semana.
+   Las dos cuentas del PROFESOR (Tester/Protester, sin datos de alumnos) siguen entrando con nombre y contraseña.
+   Deshacer: activo:false (quien ya perdió la sesión recordada vuelve a entrar con su nombre y su contraseña). */
+window.LM_PASE={activo:false,curso:'2gp',rpc:'2Gp',nombre:'2.º de Grado Profesional',ses:'lmpro_session',dia:'11 de diciembre',huella:'4ff4097af0f4c513dacfffbd5d196764bba5c03751bb85389b513daecef32453',sobres:[{"iv": "c7360e7c81da789054626655", "c": "67f967fdebcd95c85b1b4ec73eb45b0ffb3164df8b4afd"}, {"iv": "47356f9403fbc17ae3feab4a", "c": "07a155a6009ee7b4b6fb3856dca46fb0649d1b01bc2b6e"}]};
+(function(){var P=window.LM_PASE;if(!P.activo)return;
+  try{var s=JSON.parse(localStorage.getItem(P.ses)||'null');
+    if(s&&s.id){
+      var nom=String(s.nombre||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+      if(/tester/.test(nom)){P.profe=true;}   /* (decisión 380) cuentas del PROFESOR, sin datos de alumnos: se conservan tal cual */
+      else{
+        if(s.estado==='validado'){localStorage.setItem('lm_pase_'+P.curso,'1');if(s.grupo_id)localStorage.setItem('lm_pase_g_'+P.curso,String(s.grupo_id));}
+        var id=String(s.id),fuera=[P.ses];
+        for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(id)>=0)fuera.push(k);}
+        fuera.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
+      }
+    }
+  }catch(e){}
+})();
+</script>
 <meta charset="UTF-8">
 <script>/* LM piel (28-sep-2026, noche): la estetica nueva, PARA TODOS (Iago: «hazlo con cariño»). Quien decide es piel/lm-piel.js (y ?piel=0 la apaga solo en la pestaña donde se abre: desde el 6-oct-2026 ya no deja apagado el navegador; para eso, ?piel=apagar). Para volver a «solo Tester/Protester» basta con subir la version anterior de lm-piel.js; para quitarla del todo, borra esta linea. */try{document.write('<script src="https://ge.lmathome.es/piel/lm-piel.js" data-app="portal-gp"></scr'+'ipt>')}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1413,6 +1437,151 @@ body.tester-sin-by .topbar-right .by{display:none}
 // ===== Gate de acceso (contraseña) =====
 const GATE_PASS='aula30año26';
 const GATE_KEY='lmpro_gate_fill';
+/* ===== (7-dic-2026, SEGURIDAD) PASE DE CURSO: ver el interruptor al principio del fichero. Apagado, esto no se usa. ===== */
+const PASE_ACTIVO=!!(window.LM_PASE&&window.LM_PASE.activo);
+window.LMPase=(function(){
+  var P=window.LM_PASE||{}, K='lm_pase_'+P.curso;
+  function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} return null; }
+  function tiene(){ return PASE_ACTIVO && (ls(K)==='1' || !!window.__LM_PASE_MEM); }
+  function poner(cod){ window.__LM_PASE_MEM=true; ls(K,'1'); if(cod) ls('lm_pase_cod_'+P.curso,cod); }
+  function quitar(){ window.__LM_PASE_MEM=false; ['lm_pase_','lm_pase_cod_','lm_pase_g_','lm_pase_aviso_'].forEach(function(x){ ls(x+P.curso,null); }); }
+  function norm(t){ return String(t==null?'':t).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[\s.\-_]+/g,'').toLowerCase(); }
+  function hex(b){ return Array.prototype.map.call(new Uint8Array(b),function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }
+  function deHex(h){ var a=new Uint8Array(h.length/2); for(var i=0;i<a.length;i++) a[i]=parseInt(h.substr(i*2,2),16); return a; }
+  async function sha(t){ return await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); }
+  async function vale(t){ try{ return !!P.huella && hex(await sha('lm-pase|'+P.curso+'|'+norm(t)))===P.huella; }catch(e){ return false; } }
+  /* el código de tu curso, para tus otros aparatos: lo sabe quien lo tecleó, o lo abre el aparato que tenía tu sesión de siempre */
+  async function codigo(){
+    var c=ls('lm_pase_cod_'+P.curso); if(c) return c;
+    var g=ls('lm_pase_g_'+P.curso); if(!g || !P.sobres) return null;
+    try{
+      var k=await crypto.subtle.importKey('raw', await sha('lm-pase-sobre|'+P.curso+'|'+g), 'AES-GCM', false, ['decrypt']);
+      for(var i=0;i<P.sobres.length;i++){
+        try{ var txt=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:deHex(P.sobres[i].iv)}, k, deHex(P.sobres[i].c)));
+          if(await vale(txt)){ ls('lm_pase_cod_'+P.curso,txt); ls('lm_pase_g_'+P.curso,null); return txt; } }catch(e){}
+      }
+    }catch(e){}
+    return null;
+  }
+  function cola(){ return tiene() ? '&pase='+String(P.huella||'').slice(0,16) : ''; }   // para Teoría: «vengo con pase»
+  return { activo:PASE_ACTIVO, curso:P.curso, tiene:tiene, poner:poner, quitar:quitar, vale:vale, norm:norm, codigo:codigo, cola:cola };
+})();
+function pasePuerta(){   // donde se pedían nombre y contraseña, se pide solo el código del curso; el profesor conserva su entrada
+  var f=document.getElementById('alumnoForm'); if(!f || f.dataset.pase) return; f.dataset.pase='1';
+  var viejo=document.createElement('div'); viejo.id='paseProfe'; viejo.style.display='none';
+  while(f.firstChild) viejo.appendChild(f.firstChild);          // el formulario de siempre, intacto (con sus campos y sus botones)
+  Array.prototype.forEach.call(viejo.querySelectorAll('.gate-mini, .gate-linkbtn'), function(x){ x.style.display='none'; });   // textos de alta y «¿olvidaste…?»: no aplican
+  var volver=document.createElement('button'); volver.type='button'; volver.className='gate-linkbtn gate-linkbtn2'; volver.textContent='Volver al código del curso';
+  volver.addEventListener('click', function(){ paseProfe(false); }); viejo.appendChild(volver);
+  var nuevo=document.createElement('div'); nuevo.id='paseCodigo';
+  nuevo.innerHTML='<p class="gate-mini" style="text-align:center;margin:0 0 10px">Escribe el <b>código de tu curso</b>. Está en el mensaje que recibió tu familia por CentrosNET. Si no lo tienes, pídeselo a Iago.</p>'
+    +'<input class="gate-input txt" id="paseInput" type="text" placeholder="Código del curso" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">'
+    +'<button class="gate-go" id="paseBtn" onclick="paseEntrar()">Entrar</button>'
+    +'<div class="gate-err" id="paseErr"></div>'
+    +'<button type="button" class="gate-linkbtn gate-linkbtn2" id="paseProfeBtn" onclick="paseProfe(true)" style="opacity:.7">Soy el profesor</button>';
+  f.appendChild(nuevo); f.appendChild(viejo);
+  var gp=document.querySelector('.gate-priv'); if(gp){ var a=gp.querySelector('a'); gp.textContent=''; if(a) gp.appendChild(a); }   // «darte de alta es voluntario»: ya no hay altas
+}
+function paseProfe(on){   // entrada del profesor: su nombre y su contraseña de siempre
+  window.__paseProfeVisible=!!on;
+  var a=document.getElementById('paseProfe'), b=document.getElementById('paseCodigo'); if(!a||!b) return;
+  a.style.display=on?'':'none'; b.style.display=on?'none':'';
+  try{ (on?document.getElementById('logNombre'):document.getElementById('paseInput')).focus({preventScroll:true}); }catch(e){}
+}
+function paseEsProfe(){ try{ var s=getSession(); return !!(s && s.id && /tester/.test(window.LMPase.norm(s.nombre))); }catch(e){ return false; } }
+/* la campana, con pase, abre el recordatorio de las tareas de la semana del curso */
+function paseCampana(){
+  var b=document.getElementById('alu-campana-btn'); if(!b || !window.LMPase.tiene()) return;
+  /* la campana del portal se esconde sola a quien no tiene cuenta; con pase se queda a la vista */
+  if(!document.getElementById('paseCampanaCss')){ var st=document.createElement('style'); st.id='paseCampanaCss'; st.textContent='body.lm-pase #alu-campana-btn{display:inline-block!important} body.lm-pase #alu-campana-badge{display:none!important}'; document.head.appendChild(st); }
+  b.style.display=''; b.setAttribute('aria-label','Tareas de la semana'); b.title='Tareas de la semana';
+  if(!b.dataset.pase){ b.dataset.pase='1'; b.onclick=function(ev){ if(ev) ev.preventDefault(); paseTareas(); }; }
+}
+async function paseTareas(){
+  if(document.getElementById('paseTareas')) return;
+  var P=window.LM_PASE||{}, esc=function(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
+  var o=document.createElement('div'); o.id='paseTareas'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true');
+  o.style.cssText='position:fixed;inset:0;z-index:2147482000;background:rgba(4,10,20,.58);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow:auto';
+  o.innerHTML='<div style="width:100%;max-width:520px;margin:auto;background:var(--panel,#0d142e);background:linear-gradient(180deg,color-mix(in srgb,var(--panel2,#111b3d) 86%,transparent),color-mix(in srgb,var(--panel,#0d142e) 90%,transparent));border:1px solid var(--accent,#5b9dff);border-radius:20px;padding:22px 24px 20px;color:var(--ink,#eef2fb);font-family:inherit;box-shadow:0 26px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07);text-align:left">'
+    +'<h3 style="margin:0 0 12px;font-size:21px;line-height:1.2;font-weight:800;color:var(--ink,#fff)">Tareas de la semana</h3>'
+    +'<div id="paseTareasCuerpo" style="min-height:44px;font-size:13.5px;line-height:1.5;color:var(--muted,#c9d3e6)">Cargando…</div>'
+    +'<p style="margin:6px 0 14px;font-size:12.5px;line-height:1.45;font-style:italic;color:var(--muted,#c9d3e6)">Es un recordatorio: el portal no apunta lo que haces.</p>'
+    +'<button type="button" id="paseTareasOk" class="gate-go" style="display:block;width:100%;margin:0">Cerrar</button></div>';
+  document.body.appendChild(o);
+  o.addEventListener('mousedown', function(e){ if(e.target===o) o.remove(); });
+  document.getElementById('paseTareasOk').addEventListener('click', function(){ o.remove(); });
+  var c=document.getElementById('paseTareasCuerpo');
+  var r=await callRPC('suite_tareas_curso', { p_curso:P.rpc });
+  if(!document.body.contains(o)) return;
+  if(!r || !r.ok){ c.textContent='Ahora no he podido leer las tareas. También las tienes en el informe semanal que recibe tu familia por CentrosNET.'; return; }
+  var t=r.tareas, L=[];
+  if(t){
+    if(t.quiz && t.quiz.carta) L.push(['Quiz de ritmo', 'Carta '+esc(t.quiz.carta)]);
+    else if(t.carta_ritmo) L.push(['Carta de ritmo', esc(t.carta_ritmo)]);
+    var ls=(t.lecciones||[]).filter(function(x){ return x!=null; });
+    if(ls.length) L.push([ls.length>1?'Lecciones':'Lección', ls.map(esc).join(' · ')]);
+    if(t.ficha && t.ficha.numero!=null) L.push(['Ficha '+esc(t.ficha.numero)+' de teoría', 'En papel']);
+    (t.otras||[]).forEach(function(x){ if(x && (x.titulo||x.sub)) L.push([esc(x.titulo||'Otra tarea'), esc(x.sub||'')]); });
+  }
+  if(!L.length){ c.textContent='Esta semana no hay tareas apuntadas.'; return; }
+  c.innerHTML=L.map(function(x){ return '<div style="display:flex;justify-content:space-between;gap:14px;align-items:baseline;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 14px;background:rgba(255,255,255,.045);margin:0 0 8px"><b style="font-size:14.5px;color:var(--ink,#fff)">'+x[0]+'</b><span style="font-size:13px;color:var(--muted,#c9d3e6);text-align:right">'+x[1]+'</span></div>'; }).join('');
+  /* (8-dic-2026, Iago, decisión 467) la ficha VACÍA en PDF, para quien faltó a clase: el enlace sale solo si el profesor la ha subido
+     (almacén público «fichas-papel», ruta <curso>/ficha-<n>.pdf). Sin cuenta y sin apuntar nada. */
+  if(t && t.ficha && /^\d+$/.test(String(t.ficha.numero))){ try{
+    var cl=sbClient(), u=cl && cl.storage.from('fichas-papel').getPublicUrl(P.rpc+'/ficha-'+t.ficha.numero+'.pdf').data.publicUrl;
+    if(u){ var h=await fetch(u, { headers:{ Range:'bytes=0-0' } });
+      if(h.ok && /pdf/i.test(h.headers.get('content-type')||'') && document.body.contains(o)){
+        var d=document.createElement('p'); d.id='paseFichaPdf'; d.style.cssText='margin:2px 0 10px;font-size:13px;line-height:1.5;color:var(--muted,#c9d3e6)';
+        d.innerHTML='¿Faltaste a clase o no recibiste la ficha? <a href="'+esc(u)+'" target="_blank" rel="noopener" style="color:var(--accent,#5b9dff);font-weight:700">Descárgala aquí</a> e imprímela, o pídemela en la próxima clase.';
+        c.appendChild(d); } }
+  }catch(e){} }
+}
+async function paseEntrar(){
+  var i=document.getElementById('paseInput'), err=document.getElementById('paseErr'), card=document.querySelector('.gate-card');
+  if(!i) return;
+  if(await window.LMPase.vale(i.value)){
+    err.textContent=''; window.LMPase.poner(window.LMPase.norm(i.value));
+    try{ localStorage.setItem('lm_puerta','alumno'); }catch(e){}
+    document.body.classList.add('lm-pase'); paseCampana();
+    unlockGateAlumno(paseAviso);
+  } else {
+    err.textContent='Ese no es el código de este curso. Míralo en el mensaje de CentrosNET o pregúntaselo a Iago.';
+    i.focus(); if(card){ card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+  }
+}
+/* aviso de la primera vez: el mismo contenido que el mensaje a las familias (documento 60), dicho al alumno */
+async function paseAviso(forzar){
+  var P=window.LM_PASE||{}, KA='lm_pase_aviso_'+P.curso;
+  if(!window.LMPase.tiene() || document.getElementById('paseAviso')) return;
+  try{ if(!forzar && localStorage.getItem(KA)) return; }catch(e){}
+  var cod=await window.LMPase.codigo();
+  var o=document.createElement('div'); o.id='paseAviso'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true');
+  /* misma estética que las ventanas del portal: velo traslúcido con desenfoque y tarjeta con el color del portal */
+  o.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(4,10,20,.58);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow:auto';
+  var caja='flex:1 1 220px;min-width:0;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:11px 14px;background:rgba(255,255,255,.045)';
+  var tit='margin:0 0 5px;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent,#5b9dff)';
+  var ul='margin:0;padding-left:17px;font-size:13.5px;line-height:1.5;color:var(--ink,#eef2fb)';
+  o.innerHTML='<div style="width:100%;max-width:660px;margin:auto;background:var(--panel,#0d142e);background:linear-gradient(180deg,color-mix(in srgb,var(--panel2,#111b3d) 86%,transparent),color-mix(in srgb,var(--panel,#0d142e) 90%,transparent));border:1px solid var(--accent,#5b9dff);border-radius:20px;padding:24px 26px 20px;color:var(--ink,#eef2fb);font-family:inherit;box-shadow:0 26px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07);text-align:left">'
+    +'<h3 style="margin:0 0 8px;font-size:21px;line-height:1.2;font-weight:800;letter-spacing:.01em;color:var(--ink,#fff)">El portal ha cambiado</h3>'
+    +'<p style="margin:0 0 6px;font-size:14.5px;line-height:1.5;font-weight:700;color:var(--ink,#fff)">Desde el '+P.dia+', las cuentas personales están en stand-by.</p>'
+    +'<p style="margin:0 0 14px;font-size:13.5px;line-height:1.55;color:var(--muted,#c9d3e6)">En Galicia se acaba de aprobar una ley que regula el uso de aplicaciones digitales en los centros educativos y que entra en vigor el 21 de diciembre de 2026. A partir de esa fecha, los proyectos que usan datos de alumnos (en nuestro caso, tu nombre y tus resultados) tienen que tener permiso expreso de la Consellería, y en ello estamos: en fase de consulta y solicitud. Mientras no me llegue ese permiso, y es difícil saber cuánto tardará, creo que lo cauto y responsable es dejar parado todo lo que implica esos datos personales.</p>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px">'
+      +'<div style="'+caja+'"><p style="'+tit+'">Sigues teniendo</p><ul style="'+ul+'"><li>Todas las apps de práctica.</li><li>Los apuntes de teoría y los vídeos.</li>'+'<li>Las medallas del curso.</li>'+'<li>Las tareas de la semana, como recordatorio.</li></ul></div>'
+      +'<div style="'+caja+'"><p style="'+tit+'">Qué cambia</p><ul style="'+ul+'"><li>Las fichas de teoría se hacen en papel.</li><li>«Mis resultados» ya no está aquí: tu familia recibirá cada semana un informe por CentrosNET.</li><li>Entras sin nombre ni contraseña, solo con el código de abajo.</li></ul></div>'
+    +'</div>'
+    +(cod ? '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 12px;padding:12px 16px;border-radius:12px;border:1.5px dashed var(--accent,#5b9dff);background:rgba(255,255,255,.05)">'
+              +'<div style="flex:1 1 240px;min-width:0"><p style="'+tit+';margin:0 0 2px">Anota este código</p><p style="margin:0;font-size:13px;line-height:1.45;color:var(--muted,#c9d3e6)">Este aparato ya lo recuerda: aquí no tendrás que escribirlo. En otro aparato, sigue entrando por «Soy alumno de Iago» y escribe este código, que es el de tu curso.</p></div>'
+              +'<b style="font-size:24px;line-height:1.1;letter-spacing:.06em;color:var(--ink,#fff);white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">'+cod.replace(/[<>&]/g,'')+'</b></div>'
+          : '<p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:var(--muted,#c9d3e6)">Si entras desde otro aparato te pedirá el código de tu curso: está en el mensaje que recibió tu familia por CentrosNET. Si no lo tienes, pídeselo a Iago.</p>')
+    +'<p style="margin:0 0 14px;font-size:13px;line-height:1.5;font-style:italic;color:var(--muted,#c9d3e6)">Disculpa las molestias: la regulación va despacio. — Iago</p>'
+    +'<button type="button" id="paseAvisoOk" class="gate-go" style="display:block;width:100%;margin:0">Entendido</button></div>';
+  /* mientras se lee este aviso, el de «información de privacidad» (abajo) se aparta para no tapar el botón; vuelve al cerrar */
+  if(!document.getElementById('paseAvisoCss')){ var st=document.createElement('style'); st.id='paseAvisoCss'; st.textContent='body.lm-pase-aviso #lm-aviso-priv{display:none!important}'; document.head.appendChild(st); }
+  document.body.classList.add('lm-pase-aviso');
+  document.body.appendChild(o);
+  document.getElementById('paseAvisoOk').addEventListener('click', function(){ try{ localStorage.setItem(KA,String(Date.now())); }catch(e){} o.remove(); document.body.classList.remove('lm-pase-aviso'); });
+}
+
 // (30-sep-2026, Iago) «Una compañera entra como invitada y, cada vez que vuelve de una app (Intervalia...) a la
 // portada, le vuelve a salir la contraseña». Quien ya ha entrado EN ESTA PESTAÑA (invitado, o alumno pendiente que
 // sigue como invitado) no vuelve a ver la puerta al volver a la portada; al abrir el portal de nuevo (otra pestaña u
@@ -1756,6 +1925,7 @@ async function alumnoRegistrar(){
 
 async function alumnoEntrar(){
   const nombre=(document.getElementById('logNombre').value||'').trim();
+  if(PASE_ACTIVO && !/tester/.test(window.LMPase.norm(nombre))){ const e0=document.getElementById('alumnoLoginErr'); if(e0) e0.textContent='Las cuentas personales están en stand-by. Entra con el código de tu curso.'; return; }   /* (7-dic-2026) PASE */
   const pass=document.getElementById('logPass').value||'';
   const err=document.getElementById('alumnoLoginErr'); err.textContent='';
   if(!nombre || !pass){ err.textContent='Escribe tu nombre y tu contraseña.'; return; }
@@ -1902,6 +2072,21 @@ function submitGate(){
   window.addEventListener('load',()=>{
     (async()=>{
       // Auto-salto del gate para un alumno YA validado (sesión recordada).
+      /* (7-dic-2026, SEGURIDAD · PASE DE CURSO) encendido: ni cuenta ni preguntas a la nube; el pase vive en este aparato */
+      if(PASE_ACTIVO && !paseEsProfe()){   /* las cuentas del profesor siguen el camino de siempre (más abajo) */
+        if(window.LMPase.tiene()){
+          document.body.classList.add('lm-pase'); paseCampana(); setTimeout(paseCampana, 1500);
+          if(isMobileDevice()){ showMobileNotice('alumno', paseAviso); mostrarGate(); return; }
+          saltarGate(); setTimeout(paseAviso, 900); return;
+        }
+        if(yaDentro()){ saltarGate(); return; }
+        pasePuerta();
+        let puertaP=null; try{ puertaP=localStorage.getItem('lm_puerta'); }catch(e){}
+        if(remembered || puertaP==='invitado'){ abrirInvitado(true); }
+        else if(puertaP==='alumno'){ abrirAlumno(true); setTimeout(function(){ paseProfe(false); }, 450); }
+        else { mostrarPanel('alumnoLogin'); abrirAlumno(false); }
+        mostrarGate(); return;
+      }
       // Refresca el estado por si Iago lo validó/rechazó desde la última vez.
       const s=getSession();
       // FP5: barrido de contraseñas guardadas por versiones anteriores (ya no se almacenan)
@@ -1962,7 +2147,7 @@ function submitGate(){
     if(e.key!=='Enter' || !document.body.classList.contains('locked')) return;
     const vis=id=>{ const el=document.getElementById(id); return el && el.style.display!=='none'; };
     if(vis('alumnoLogin') && document.activeElement && document.activeElement.id==='gateInput') submitGate();
-    else if(vis('alumnoLogin')) alumnoEntrar();
+    else if(vis('alumnoLogin')){ if(PASE_ACTIVO && !window.__paseProfeVisible) paseEntrar(); else alumnoEntrar(); }   /* (7-dic-2026) PASE */
     else if(vis('alumnoRegistro')) alumnoRegistrar();
     else if(vis('alumnoReset')) alumnoResetear();
   });
@@ -1994,7 +2179,7 @@ function goIntervaliaPro(){ window.location.href='https://iagonaron.github.io/in
    que no viaja a ningún servidor) para que sepa si eres alumno con cuenta validada; si no, «#c=-». */
 function goTeoriaPro(){ var s=null; try{ s=JSON.parse(localStorage.getItem('lmpro_session')||'null'); }catch(e){}
   var c=(s && s.id && s.estado==='validado') ? s.id : '-';
-  window.location.href='https://iagonaron.github.io/teoriapro/#c='+c; }
+  window.location.href='https://iagonaron.github.io/teoriapro/#c='+c+((window.LMPase&&window.LMPase.cola())||''); }   /* (7-dic-2026) PASE */
 function goRitmoPro(){ window.location.href='https://iagonaron.github.io/ritmopro/'; }
 function proSoon(){ toast('Próximamente'); }
 
@@ -8720,7 +8905,8 @@ window.DictadoClase = (function(){
   function ses(){
     try{ return (JSON.parse(localStorage.getItem('lmpro_session')||'null')||window.__LM_SES||null); }catch(e){ return window.__LM_SES||null; }
   }
-  function validada(){ var s=ses(); return !!(s && s.id && s.estado==='validado'); }
+  function validada(){ if(window.LMPase && window.LMPase.tiene()) return true;   /* (7-dic-2026) PASE: las medallas son del curso */
+    var s=ses(); return !!(s && s.id && s.estado==='validado'); }
   function esTester(){ var s=ses(); return !!(s && /tester/i.test(s.nombre||'')); }
   function claveVistas(){ var s=ses(); return CLAVE_VISTAS + '_' + ((s&&s.id)||'anon'); }
   function vistas(){
