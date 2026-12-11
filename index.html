@@ -9,7 +9,7 @@
    (aquí solo está su huella). Con pase: lo del invitado + apuntes + medallas del curso + tareas de la semana.
    Las dos cuentas del PROFESOR (Tester/Protester, sin datos de alumnos) siguen entrando con nombre y contraseña.
    Deshacer: activo:false (quien ya perdió la sesión recordada vuelve a entrar con su nombre y su contraseña). */
-window.LM_PASE={activo:false,curso:'2gp',rpc:'2Gp',nombre:'2.º de Grado Profesional',ses:'lmpro_session',dia:'11 de diciembre',huella:'4ff4097af0f4c513dacfffbd5d196764bba5c03751bb85389b513daecef32453',sobres:[{"iv": "c7360e7c81da789054626655", "c": "67f967fdebcd95c85b1b4ec73eb45b0ffb3164df8b4afd"}, {"iv": "47356f9403fbc17ae3feab4a", "c": "07a155a6009ee7b4b6fb3856dca46fb0649d1b01bc2b6e"}]};
+window.LM_PASE={activo:true,curso:'2gp',rpc:'2Gp',nombre:'2.º de Grado Profesional',ses:'lmpro_session',dia:'11 de diciembre',huella:'4ff4097af0f4c513dacfffbd5d196764bba5c03751bb85389b513daecef32453',sobres:[{"iv": "352bffdf3689c48836d23b71", "c": "d6fe0998aecde6416d466e2a39939c3d8c64751cf051f3"}, {"iv": "2a423f7dc5d17b8e30b6f4ae", "c": "e75a65123f0317dcacc25ea9c0fe6f3227c811e31e73de"}]};
 (function(){var P=window.LM_PASE;if(!P.activo)return;
   try{var s=JSON.parse(localStorage.getItem(P.ses)||'null');
     if(s&&s.id){
