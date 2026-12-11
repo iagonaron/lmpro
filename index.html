@@ -11915,10 +11915,14 @@ body.tester-sin-by .topbar-right #rs-mini{order:2}
 <style id="lm-sin-mr">#btn-mis-resultados{display:none!important}</style>
 <!-- (11-dic-2026, Iago 09:36, SEGURIDAD) TAZA · solo las cuentas del profesor: ver el portal como lo ve un alumno, sin cerrar sesión (piel/taza.js). Quitarlo: borrar esta línea. -->
 <script src="https://ge.lmathome.es/piel/taza.js?v=1" defer></script>
+<!-- (11-dic-2026, Iago, SEGURIDAD · encargo 82 y decisión 601) SOLUCIÓN CON EL CÓDIGO DE LA FICHA: botones rosa (ficha) y, en GP, naranja (dictado) junto a la campana (piel/solucion.js). El interruptor LM_SOLUCION_ON solo va en true con la función suite_solucion ya puesta en la nube. Quitarlo: borrar estas dos líneas. -->
+<script>window.LM_SOLUCION_ON=true;</script><script src="https://ge.lmathome.es/piel/solucion.js?v=1" defer></script>
+<!-- (11-dic-2026, Iago 12:34 y 12:38, SEGURIDAD · decisión 603) con el pase: «Bienvenido/a, <curso>» con «Salir», y la entrada del profesor como «Mantenimiento», abajo y tenue (piel/pase-barra.js). Quitarlo: borrar esta línea. -->
+<script src="https://ge.lmathome.es/piel/pase-barra.js?v=1" defer></script>
 <!-- (20-nov-2026, Iago) LECCIONES DEL LIBRO EN DIGITAL en la campana (piel/libro-digital.js). Quitarlo: borrar esta línea. -->
 <script src="https://ge.lmathome.es/piel/libro-digital.js?v=8" defer></script>
 <!-- (20-nov-2026, Iago) CARRUSEL PRO ONLINE · botón del caracol y cartelito de partidas (piel/carrusel-aviso.js, el mismo que en GE). Quitarlo: borrar esta línea. -->
-<script src="https://ge.lmathome.es/piel/carrusel-aviso.js?v=20261211a" defer></script>
+<script src="https://ge.lmathome.es/piel/carrusel-aviso.js?v=20261211b" defer></script>
 <script src="https://ge.lmathome.es/piel/avisos/actitud/mg-anim.js?v=2" defer></script><!-- (13-nov-2026, C0) animación del 👍 y el sello la primera vez -->
 <script src="aviso-privacidad-v2.js?v=3" charset="utf-8"></script><!-- (4-dic-2026, Iago) aviso único de la política de privacidad v2; quitar esta línea lo desactiva -->
 </body>
