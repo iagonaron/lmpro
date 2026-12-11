@@ -1489,13 +1489,47 @@ function paseProfe(on){   // entrada del profesor: su nombre y su contraseña de
   try{ (on?document.getElementById('logNombre'):document.getElementById('paseInput')).focus({preventScroll:true}); }catch(e){}
 }
 function paseEsProfe(){ try{ var s=getSession(); return !!(s && s.id && /tester/.test(window.LMPase.norm(s.nombre))); }catch(e){ return false; } }
+/* (11-dic-2026, Iago 17:57 · SEGURIDAD) Tester y Protester ven las fichas como los alumnos con el pase: EN PAPEL, sin ficha
+   interactiva. De SU lista se quitan los avisos de ficha digital, y en sus tarjetas «Tareas de la semana» la ficha pasa a una
+   fila «Ficha N de teoría · En papel» (sin botón ni plazo). Va ANTES del filtro de formato (@FORMATO) para que salga igual tenga
+   la cuenta el formato que tenga. Solo afecta a esas dos cuentas (paseEsProfe). Para volver: quitar esta función y sus tres
+   enganches (buscar lmProfeFichasPapel y __fichaPapelProfe). */
+function lmProfeFichasPapel(list){ try{ if(!paseEsProfe() || !Array.isArray(list)) return list;
+  return list.filter(function(o){ var pj=(o&&o.payload_json)||{};
+    if(pj.tareas_semana) pj.__comoAlumno=true;   /* (11-dic-2026, Iago 18:14) como los alumnos: lecciones sin «Marcar como estudiadas» */
+    if(pj.tareas_semana && pj.ficha && pj.ficha.numero!=null){ pj.__fichaPapelProfe=pj.ficha.numero; delete pj.ficha; }
+    return !(pj.ficha_id && pj.numero!=null && !pj.tareas_semana && !pj.papel_corregida && !pj.papel_no_entregada); }); }catch(e){ return list; } }
 /* la campana, con pase, abre el recordatorio de las tareas de la semana del curso */
 function paseCampana(){
   var b=document.getElementById('alu-campana-btn'); if(!b || !window.LMPase.tiene()) return;
   /* la campana del portal se esconde sola a quien no tiene cuenta; con pase se queda a la vista */
   if(!document.getElementById('paseCampanaCss')){ var st=document.createElement('style'); st.id='paseCampanaCss'; st.textContent='body.lm-pase #alu-campana-btn{display:inline-block!important} body.lm-pase #alu-campana-badge{display:none!important}'; document.head.appendChild(st); }
-  b.style.display=''; b.setAttribute('aria-label','Tareas de la semana'); b.title='Tareas de la semana';
-  if(!b.dataset.pase){ b.dataset.pase='1'; b.onclick=function(ev){ if(ev) ev.preventDefault(); paseTareas(); }; }
+  b.style.display=''; b.setAttribute('aria-label','Notificaciones'); b.title='Notificaciones';
+  if(!b.dataset.pase){ b.dataset.pase='1'; b.onclick=function(ev){ if(ev) ev.preventDefault(); if(paseEsProfe()){ if(window.AluCampana) AluCampana.abrir(); return; } if(window.AluCampana && AluCampana.abrir) AluCampana.abrir(); else paseTareas(); }; }   /* (11-dic-2026, decisión 626) el panel «Tus notificaciones» de siempre; la lista pequeña (paseTareas) queda de reserva */
+}
+/* (11-dic-2026, Iago 18:06 · SEGURIDAD) «¿No la tienes?»: la ficha VACÍA en PDF para quien faltó el día que se repartió
+   (decisión 467: almacén público «fichas-papel», ruta <curso>/ficha-<n>.pdf). El botón va en la propia fila de la ficha, igual
+   en «Tareas de la semana» de los alumnos (pase) y en las notificaciones de Tester/Protester. Sin cuenta y sin apuntar nada. */
+async function lmFichaNoTengo(n){
+  if(document.getElementById('lmFichaNT') || !/^\d+$/.test(String(n))) return;
+  var P=window.LM_PASE||{};
+  var o=document.createElement('div'); o.id='lmFichaNT'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true');
+  o.style.cssText='position:fixed;inset:0;z-index:2147482500;background:rgba(4,10,20,.58);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow:auto';
+  o.innerHTML='<div style="width:100%;max-width:460px;margin:auto;background:var(--panel,#0d142e);background:linear-gradient(180deg,color-mix(in srgb,var(--panel2,#111b3d) 86%,transparent),color-mix(in srgb,var(--panel,#0d142e) 90%,transparent));border:1px solid var(--accent,#5b9dff);border-radius:20px;padding:22px 24px 20px;color:var(--ink,#eef2fb);font-family:inherit;box-shadow:0 26px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07);text-align:left">'
+    +'<h3 style="margin:0 0 10px;font-size:21px;line-height:1.2;font-weight:800;color:var(--ink,#fff)">Ficha '+String(n)+' de teoría</h3>'
+    +'<p style="margin:0 0 8px;font-size:14.5px;line-height:1.5;color:var(--ink,#eef2fb)">Si faltaste el día que se repartió esta ficha, puedes descargarla en PDF, imprimirla y entregarla el próximo día, sin retraso.</p>'
+    +'<p style="margin:0 0 16px;font-size:13.5px;line-height:1.5;color:var(--muted,#c9d3e6)">Si ya la tienes en papel, no hace falta.</p>'
+    +'<div id="lmFichaNTpdf" style="min-height:46px;margin:0 0 10px;font-size:13.5px;line-height:1.5;color:var(--muted,#c9d3e6)">Buscando el PDF…</div>'
+    +'<button type="button" id="lmFichaNTok" class="gate-linkbtn2" style="display:block;width:100%;margin:0;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:transparent;color:var(--ink,#eef2fb);font:inherit;font-weight:700;cursor:pointer">Cerrar</button></div>';
+  document.body.appendChild(o);
+  o.addEventListener('mousedown', function(e){ if(e.target===o) o.remove(); });
+  document.getElementById('lmFichaNTok').addEventListener('click', function(){ o.remove(); });
+  var c=document.getElementById('lmFichaNTpdf'), hay=false, u='';
+  try{ var cl=sbClient(); u=cl && cl.storage.from('fichas-papel').getPublicUrl(P.rpc+'/ficha-'+n+'.pdf').data.publicUrl;
+    if(u){ var h=await fetch(u, { headers:{ Range:'bytes=0-0' } }); hay=!!(h.ok && /pdf/i.test(h.headers.get('content-type')||'')); } }catch(e){}
+  if(!document.body.contains(o)) return;
+  if(hay) c.innerHTML='<a href="'+String(u).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" target="_blank" rel="noopener" class="gate-go" style="display:block;width:100%;margin:0;text-align:center;text-decoration:none;box-sizing:border-box">Descargar la ficha (PDF)</a>';
+  else c.textContent='Todavía no está subida para descargar. Pídemela en la próxima clase.';
 }
 async function paseTareas(){
   if(document.getElementById('paseTareas')) return;
@@ -1520,21 +1554,12 @@ async function paseTareas(){
     else if(t.carta_ritmo) L.push(['Carta de ritmo', esc(t.carta_ritmo)]);
     var ls=(t.lecciones||[]).filter(function(x){ return x!=null; });
     if(ls.length) L.push([ls.length>1?'Lecciones':'Lección', ls.map(esc).join(' · ')]);
-    if(t.ficha && t.ficha.numero!=null) L.push(['Ficha '+esc(t.ficha.numero)+' de teoría', 'En papel']);
+    if(t.ficha && t.ficha.numero!=null) L.push(['Ficha '+esc(t.ficha.numero)+' de teoría', 'En papel'+(/^\d+$/.test(String(t.ficha.numero))?' <button type="button" onclick="lmFichaNoTengo(\''+esc(t.ficha.numero)+'\')" style="margin-left:10px;padding:6px 12px;border-radius:9px;border:1.5px solid #ec4899;background:transparent;color:#f9a8d4;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap">¿No la tienes?</button>':'')]);   /* (11-dic-2026, Iago 18:06) */
     (t.otras||[]).forEach(function(x){ if(x && (x.titulo||x.sub)) L.push([esc(x.titulo||'Otra tarea'), esc(x.sub||'')]); });
   }
   if(!L.length){ c.textContent='Esta semana no hay tareas apuntadas.'; return; }
   c.innerHTML=L.map(function(x){ return '<div style="display:flex;justify-content:space-between;gap:14px;align-items:baseline;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 14px;background:rgba(255,255,255,.045);margin:0 0 8px"><b style="font-size:14.5px;color:var(--ink,#fff)">'+x[0]+'</b><span style="font-size:13px;color:var(--muted,#c9d3e6);text-align:right">'+x[1]+'</span></div>'; }).join('');
-  /* (8-dic-2026, Iago, decisión 467) la ficha VACÍA en PDF, para quien faltó a clase: el enlace sale solo si el profesor la ha subido
-     (almacén público «fichas-papel», ruta <curso>/ficha-<n>.pdf). Sin cuenta y sin apuntar nada. */
-  if(t && t.ficha && /^\d+$/.test(String(t.ficha.numero))){ try{
-    var cl=sbClient(), u=cl && cl.storage.from('fichas-papel').getPublicUrl(P.rpc+'/ficha-'+t.ficha.numero+'.pdf').data.publicUrl;
-    if(u){ var h=await fetch(u, { headers:{ Range:'bytes=0-0' } });
-      if(h.ok && /pdf/i.test(h.headers.get('content-type')||'') && document.body.contains(o)){
-        var d=document.createElement('p'); d.id='paseFichaPdf'; d.style.cssText='margin:2px 0 10px;font-size:13px;line-height:1.5;color:var(--muted,#c9d3e6)';
-        d.innerHTML='¿Faltaste a clase o no recibiste la ficha? <a href="'+esc(u)+'" target="_blank" rel="noopener" style="color:var(--accent,#5b9dff);font-weight:700">Descárgala aquí</a> e imprímela, o pídemela en la próxima clase.';
-        c.appendChild(d); } }
-  }catch(e){} }
+  /* (11-dic-2026) la ficha vacía en PDF ya no va en una frase suelta aquí debajo: va en el botón «¿No la tienes?» de su fila (lmFichaNoTengo). */
 }
 async function paseEntrar(){
   var i=document.getElementById('paseInput'), err=document.getElementById('paseErr'), card=document.querySelector('.gate-card');
@@ -3988,6 +4013,31 @@ function showEnig(kind){
   }
   function ultimo(){ try{ var v=parseInt(localStorage.getItem(LS_ULT),10); return isNaN(v)?null:v; }catch(e){ return null; } }
   function guardar(n){ try{ localStorage.setItem(LS_ULT,String(n)); }catch(e){} }
+  /* ===== (11-dic-2026, Iago 18:12–18:15 · SEGURIDAD, decisión 626) LA CAMPANA CON EL PASE, COMO ANTES =====
+     Sin cuenta pero con el código del curso, la campana abre este mismo panel «Tus notificaciones» con la tarjeta «Tareas de la
+     semana» de siempre, hecha con lo que publica el curso (suite_tareas_curso). No hay ninguna llamada con cuenta y nada se apunta
+     en la nube: el quiz sale «Hecho» solo si se terminó en ESTE aparato (galleta lm_qh que deja la app del quiz en .lmathome.es);
+     las lecciones se abren y no se marcan; la ficha, en papel, con «¿No la tienes?». Para volver a la lista pequeña: en paseCampana,
+     llamar otra vez a paseTareas(). */
+  function paseModo(){ try{ return !cuentaId() && !!(window.LMPase && window.LMPase.tiene()); }catch(e){ return false; } }
+  function paseQuizHechoEn(carta){ try{ var m=document.cookie.match(/(?:^|;\s*)lm_qh=([^;]*)/), t=0;
+      (m?decodeURIComponent(m[1]):'').split('|').forEach(function(x){ var q=x.split('~'); if(q[0]===String(carta)) t=Math.max(t,(parseInt(q[1],10)||0)*1000); }); return t; }catch(e){ return 0; } }
+  async function paseLista(){
+    var P=window.LM_PASE||{}, r=await rpc('suite_tareas_curso',{p_curso:P.rpc});
+    if(!(r && r.ok)) return r||{ok:false};
+    var t=r.tareas; if(!t) return {ok:true, notificaciones:[]};
+    var se='pase-'+String(t.semana||''), desde=t.desde||new Date().toISOString();
+    var lecs=(Array.isArray(t.lecciones_img) && t.lecciones_img.length)
+      ? t.lecciones_img.filter(function(l){ return l && l.n!=null; }).map(function(l){ return {n:l.n, imgs:(Array.isArray(l.imgs)?l.imgs:[]).filter(function(u){ return /^https:\/\//.test(String(u)); })}; })
+      : (t.lecciones||[]).filter(function(x){ return x!=null; }).map(function(n){ return {n:n}; });
+    var pj={tareas_semana:true, semana_envio_id:se, __pase:true, lecciones:lecs,
+            otras:(t.otras||[]).filter(function(x){ return x && (x.titulo||x.sub); }).map(function(x){ return {titulo:x.titulo, sub:x.sub}; })};
+    if(t.quiz && t.quiz.carta){ pj.quiz={envio_id:'pase-quiz-'+t.quiz.carta, carta:t.quiz.carta, nombre:t.quiz.nombre};
+      if(paseQuizHechoEn(t.quiz.carta) >= (Date.parse(desde)||0)) _quizHechos[pj.quiz.envio_id]=true; else delete _quizHechos[pj.quiz.envio_id]; }
+    if(t.carta_ritmo) pj.carta_ritmo={id:t.carta_ritmo};
+    if(t.ficha && t.ficha.numero!=null) pj.__fichaPapelProfe=t.ficha.numero;
+    return {ok:true, notificaciones:[{id:se, creado_en:desde, leido:true, titulo:'Tareas de la semana', payload_json:pj}]};
+  }
   function btn(){ return document.getElementById('alu-campana-btn'); }
   function badge(){ return document.getElementById('alu-campana-badge'); }
   /* (24-sep-2026, Iago) «Bienvenido/a,» sin nombre: en el modo profesor (#visor=) la sesión va
@@ -4066,6 +4116,7 @@ function showEnig(kind){
       try{ if(window.__LM_HAM__){ var _h=window.__LM_HAM__.tarea(); if(_h && !_h.leido && rl && rl.ok && Array.isArray(rl.notificaciones)) rl.notificaciones=[_h].concat(rl.notificaciones); } }catch(e){}
       if(rl && rl.ok && Array.isArray(rl.notificaciones)){
         // @FORMATO · el contador tiene que contar lo mismo que se ve
+        rl.notificaciones=lmProfeFichasPapel(rl.notificaciones);   /* (11-dic-2026) Tester/Protester: fichas en papel, como los alumnos */
         try{ if(window.__LM_FMT__){ await window.__LM_FMT__.cargar(); rl.notificaciones=window.__LM_FMT__.filtrar(rl.notificaciones); } }catch(e){}
         anotarPlazos(rl.notificaciones); _plazosPedidos=true;
         try{ await cargarEntregadas(id); }catch(e2){}
@@ -4882,9 +4933,10 @@ function showEnig(kind){
     var body=document.getElementById('alu-body'); if(!body) return;
     body.innerHTML='<div class="alu-vacio">Cargando…</div>';
     try{ cv2CSS(); }catch(eC){}   /* (15-oct-2026) campana en «columna de botones» */
-    var id=cuentaId(); if(!id){ body.innerHTML='<div class="alu-vacio">Inicia sesión para ver tus notificaciones.</div>'; return; }
-    await barridos(id, BARRIDO_ABRIR);   /* (19-oct-2026) al abrir la campana, lo que acaba de llegar */
-    var r=await rpc('suite_alumno_notif_listar',{p_cuenta_id:id});
+    var id=cuentaId(), PASE=!id && paseModo();   /* (11-dic-2026) con el pase: la tarjeta de la semana del curso, sin cuenta */
+    if(!id && !PASE){ body.innerHTML='<div class="alu-vacio">Inicia sesión para ver tus notificaciones.</div>'; return; }
+    if(!PASE) await barridos(id, BARRIDO_ABRIR);   /* (19-oct-2026) al abrir la campana, lo que acaba de llegar */
+    var r=PASE ? await paseLista() : await rpc('suite_alumno_notif_listar',{p_cuenta_id:id});
     // (Iago 15-sep-2026) Antes un fallo de red se pintaba igual que «no hay
     // nada»: el alumno se iba convencido de que esta semana no tenía tareas.
     if(!(r && r.ok && Array.isArray(r.notificaciones))){
@@ -4917,15 +4969,18 @@ function showEnig(kind){
     /* (17-oct-2026, noche, Iago) el resumen de la semana, solo una semana: luego desaparece solo, sin marcarlo */
     list=list.filter(function(o){ var pj=(o&&o.payload_json)||{}; return !pj.resumen_semana || semanaDespues(o.creado_en)>Date.now(); });
     // @FORMATO · al de PAPEL no le llegan fichas digitales y solo ve el ciclo en curso
+    list=lmProfeFichasPapel(list);   /* (11-dic-2026) Tester/Protester: fichas en papel, como los alumnos */
     try{ if(window.__LM_FMT__){ await window.__LM_FMT__.cargar(); list=window.__LM_FMT__.filtrar(list); } }catch(e){}
     if(!list.length){ body.innerHTML='<div class="alu-vacio">Todavía no tienes notificaciones.</div>'; return; }
     // FASE 6.7/6.9 · refresca entregadas y progresos antes de pintar (para
     // decidir Hacer/Continuar/✓ Entregada y la fracción X/Y).
+    if(!PASE){   /* (11-dic-2026) con el pase no hay nada que leer por cuenta */
     try{ await cargarEntregadas(id); }catch(e){}
     try{ await cargarProgresos(id); }catch(e){}
     try{ await cargarQuizHechos(id); }catch(e){}
     try{ await cargarSemanaHechos(id); }catch(e){}
     pintarCampanaProgreso();
+    }
     // FASE 6.9 · las fichas ENTREGADAS se hunden al final de la lista y se
     // pintan "hechas"; las pendientes/a medias quedan arriba.
     // FASE 7 · los quizzes ya HECHOS también se hunden.
@@ -5095,10 +5150,15 @@ function showEnig(kind){
             if(hechaL) return '<span class="ts-lec-chip cv2-lec hecha">'+cv2Svg('check')+lbl+'</span>';
             if(l.imgs && l.imgs.length)
               return '<button class="ts-lec-chip cv2-lec abre" data-envio="'+esc(se)+'" data-parte="'+esc(parteL)+'" data-lbl="'+esc(lbl)+'" data-imgs="'+esc(JSON.stringify(l.imgs))+'">'+cv2Svg('libro')+lbl+'</button>';
+            if(tj.__pase){   /* (11-dic-2026) con pase: sin marcar; se abre si la lección tiene versión digital (piel/libro-digital.js) */
+              var dgL=false; try{ dgL=!!(l.n!=null && window.LMLibroDigital && window.LMLibroDigital.url('leccion_'+l.n)); }catch(eD){}
+              return dgL ? '<button class="ts-lec-chip cv2-lec abre" data-envio="'+esc(se)+'" data-parte="'+esc(parteL)+'" data-lbl="'+esc(lbl)+'" data-imgs="[]">'+cv2Svg('libro')+lbl+'</button>'
+                         : '<span class="ts-lec-chip cv2-lec">'+cv2Svg('libro')+lbl+'</span>';
+            }
             return '<button class="ts-lec-chip cv2-lec marca" data-envio="'+esc(se)+'" data-parte="'+esc(parteL)+'">'+cv2Svg('cuadro')+lbl+'</button>';
           }).join('');
           var lecTodas=lecList.every(function(l){ return parteHecha(se,(l.n!=null)?('leccion_'+l.n):'lecciones'); });
-          var lecPend=!caduSem && !lecTodas;
+          var lecPend=!tj.__pase && !tj.__comoAlumno && !caduSem && !lecTodas;   /* (11-dic-2026, Iago 18:14) con pase, sin «Ya estudiadas» */
           if(lecPend) pend++;
           var lecPartes=lecList.map(function(l){ return (l.n!=null)?('leccion_'+l.n):'lecciones'; });
           var cartaR=(tj.carta_ritmo&&tj.carta_ritmo.id)?String(tj.carta_ritmo.id):'';
@@ -5122,7 +5182,7 @@ function showEnig(kind){
               der: oc.url?'<a class="ts-papel-ver cv2-btn" href="'+esc(oc.url)+'" target="_blank" rel="noopener">'+cv2Svg('ojo')+'Ver con soluciones</a>':''}));
             return;
           }
-          if(!oh && !caduSem) pend++;
+          if(!oh && !caduSem && !tj.__pase) pend++;
           /* (15-oct-2026, Iago) la ficha EN PAPEL: el mismo botón rosa que «Hacer la ficha» de las digitales, «Entregada en clase»;
              al pulsarlo, la fila se queda en gris como hecha */
           if(ot.papel_n!=null){
@@ -5147,8 +5207,12 @@ function showEnig(kind){
           }
           partes.push(parte({cls:'ts-otras'+(oh?' ts-hecha':' cv2-pv'), col:'blanco', ic:'tarea', tit:esc(ot.titulo||'Otras tareas'),
             fila: ot.sub?'<span class="ts-parte-sub ts-otras-txt">'+esc(ot.sub)+'</span>':'',
-            der: oh?'':'<button type="button" class="ts-marcar cv2-btn2 cv2-visto2" data-envio="'+esc(se)+'" data-parte="'+esc(oParte)+'">'+cv2Svg('check')+'Marcar como hecha</button>'}));
+            der: (oh||tj.__pase)?'':'<button type="button" class="ts-marcar cv2-btn2 cv2-visto2" data-envio="'+esc(se)+'" data-parte="'+esc(oParte)+'">'+cv2Svg('check')+'Marcar como hecha</button>'}));
         });
+        if(tj.__fichaPapelProfe!=null){   /* (11-dic-2026, Iago) Tester/Protester: como la ven los alumnos con el pase */
+          partes.push(parte({cls:'ts-ficha ts-ficha-papelprofe', col:'rosa', ic:'hoja', tit:'Ficha '+esc(tj.__fichaPapelProfe)+' de teoría', fila:'<span class="ts-parte-sub">En papel</span>',
+            der:/^\d+$/.test(String(tj.__fichaPapelProfe))?'<button type="button" class="cv2-btn2 cv2-visto2 lm-ficha-nt" style="border-color:#ec4899!important;color:#f9a8d4!important" onclick="event.stopPropagation();lmFichaNoTengo(\''+esc(tj.__fichaPapelProfe)+'\')">¿No la tienes?</button>':''}));
+        }
         if(tj.ficha && tj.ficha.numero!=null){
           var fN=_fichaPorNumero[String(tj.ficha.numero)];
           if(fN){
@@ -5504,6 +5568,7 @@ function showEnig(kind){
         var item=b.closest('.alu-item'), nid=item&&item.getAttribute('data-id');
         if(nid) marcar(nid,item);
         /* (23-sep-2026) GP no manda quiz, pero si algún día lo hace tiene que abrir RITMO PRO, no el de elemental */
+        if(paseModo()){ window.location.href='https://iagonaron.github.io/ritmopro/?quizCarta='+encodeURIComponent(carta); return; }   /* (11-dic-2026) con pase: quiz libre, sin envío ni cuenta */
         window.location.href='https://iagonaron.github.io/ritmopro/?quizCarta='+encodeURIComponent(carta)
           +'&envio='+encodeURIComponent(envio)+'&cuenta='+encodeURIComponent(cuentaId()||'');
       });
@@ -5665,6 +5730,7 @@ function showEnig(kind){
     setTimeout(function(){ try{ ta.focus(); }catch(e){} },30);
   }
   async function marcar(nid,el){
+    if(paseModo()) return;   /* (11-dic-2026) con pase no hay nada que marcar en la nube */
     var id=cuentaId(); if(!id||!nid) return;
     var r=await rpc('suite_alumno_marcar_leido',{p_cuenta_id:id,p_notif_id:nid});
     if(r && r.ok){ if(el){ el.classList.remove('no-leido'); var ir=el.querySelector('.alu-hito-ir'); if(ir && ir.lastChild && ir.lastChild.nodeType===3) ir.lastChild.textContent='Volver a ver'; } refrescar(); }
