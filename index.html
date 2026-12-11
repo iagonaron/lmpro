@@ -6747,7 +6747,6 @@ function showEnig(kind){
   var PASOS=[
     { sel:'#medallero:not([hidden])', tit:'🏅 Tus portales interactivos', txt:'Cada tema del curso tiene su portal interactivo. Aquí los tienes todos: al principio están en sombra y se van encendiendo a medida que avanzamos. Cuando se abra uno, te aviso.' },
     { sel:'#alu-campana-btn', tit:'🔔 Tus tareas', txt:'Cada viernes a las 19:00 te llegan aquí las Tareas de la semana: las lecciones de ritmo (con abrirlas ya quedan estudiadas) y la ficha de teoría — hazla desde su aviso y pulsa «enviar al profesor»: ¡tienes una semana de plazo y otra de gracia!' },
-    { sel:'#btn-mis-resultados', tit:'📊 Mis resultados', txt:'Aquí puedes consultar tus resultados, progreso y estadísticas. Sin sorpresas: siempre sabrás cómo vas.' },
     { sel:'.apps', tit:'🎵 Las apps', txt:'Y aquí abajo, las aplicaciones para practicar por libre todo lo que quieras: Ritmo, Teoría, Intervalia, Entonación, Dictado… Cuanto más las uses, más fácil será todo.' },
     // @FORMATO · último paso: dónde se cambia digital/papel
     { sel:'#lm-fmt-pill', tit:'🔁 Digital o papel', txt:'Aquí puedes cambiar cuando quieras cómo haces las fichas y las tareas obligatorias. Para cambiarlo te pediré tu número de expediente.' }
@@ -11910,9 +11909,12 @@ body.tester-sin-by .topbar-right #rs-mini{order:2}
 <!-- (12-nov-2026, Iago) INCIDENCIAS: botón «?» junto a Mis resultados (no sale en Tester/Protester). Quitar: borrar esta línea. -->
 <script src="https://ge.lmathome.es/piel/incidencias.js?v=2" defer></script>
 <!-- (19-nov-2026, Iago) PULSO · lo que tu grupo trabaja por libre (piel/pulso.js). Quitarlo: borrar esta línea. -->
-<script src="https://ge.lmathome.es/piel/pulso.js?v=12" defer></script>
+<!-- (11-dic-2026, Iago 09:36, SEGURIDAD) PULSO RETIRADO del portal. Volver a ponerlo: <script src="https://ge.lmathome.es/piel/pulso.js?v=12" defer></script> -->
 <!-- (3-dic-2026, Iago) MIS RESULTADOS · lupa del examen de teoría y de dictado: el desglose de la nota, sin el examen (piel/mr-desglose.js). Quitarlo: borrar esta línea. -->
-<script src="https://ge.lmathome.es/piel/mr-desglose.js?v=1" defer></script>
+<!-- (11-dic-2026, Iago 09:36, SEGURIDAD) MIS RESULTADOS RETIRADO del portal (el botón queda escondido). Volver a ponerlo: quitar el <style id="lm-sin-mr"> de abajo y cargar piel/mr-desglose.js?v=1 -->
+<style id="lm-sin-mr">#btn-mis-resultados{display:none!important}</style>
+<!-- (11-dic-2026, Iago 09:36, SEGURIDAD) TAZA · solo las cuentas del profesor: ver el portal como lo ve un alumno, sin cerrar sesión (piel/taza.js). Quitarlo: borrar esta línea. -->
+<script src="https://ge.lmathome.es/piel/taza.js?v=1" defer></script>
 <!-- (20-nov-2026, Iago) LECCIONES DEL LIBRO EN DIGITAL en la campana (piel/libro-digital.js). Quitarlo: borrar esta línea. -->
 <script src="https://ge.lmathome.es/piel/libro-digital.js?v=8" defer></script>
 <!-- (20-nov-2026, Iago) CARRUSEL PRO ONLINE · botón del caracol y cartelito de partidas (piel/carrusel-aviso.js, el mismo que en GE). Quitarlo: borrar esta línea. -->
