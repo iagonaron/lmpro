@@ -2287,3 +2287,5 @@ Quién: conversación de SEGURIDAD, con la frase de Iago (12:51, «Publica el pa
 - 11-dic-2026 18:28 · SEGURIDAD (Claude) · HECHO: index.html: con pase, la campana abre el panel «Tus notificaciones» (modo pase: paseModo/paseLista), ficha en papel con lmFichaNoTengo, Tester/Protester ven la ficha y las lecciones como los alumnos. Decisiones 624–627 de SEGURIDAD-DATOS-DIC-2026/DECISIONES.md. Deshacer: git revert de este commit.
 
 - 11-dic-2026 19:00 · SEGURIDAD (Claude) · HECHO: index.html: caja negra del aula (bloque <script> al principio; solo se enciende donde haya entrado Tester/Protester y guarda solo en el aparato). Decisiones 631 y 633 de SEGURIDAD-DATOS-DIC-2026/DECISIONES.md. Deshacer: git revert de este commit.
+
+- 11-dic-2026 19:14 · SEGURIDAD (Claude) · HECHO: index.html: caja negra v2 (desglose de la espera inicial, latido solo en el ordenador del aula, se apaga sola el 1-feb-2027). Decisión 635. Deshacer: git revert de este commit.

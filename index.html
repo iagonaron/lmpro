@@ -7,7 +7,8 @@
    haya entrado Tester o Protester (queda encendida en ESE aparato con la marca lm_cn_on) y TODO se queda en el aparato
    (localStorage «lm_caja_negra», las 25 últimas cargas): nada va a la nube y no hay ningún dato de alumnos. Apunta, de cada
    carga: tiempos, si la página se queda parada y esperando a qué, piezas que no cargan o tardan, errores, memoria, red y los
-   NOMBRES (no los valores) de lo guardado en el aparato. Se mira con el cuadradito de abajo a la izquierda o con
+   NOMBRES (no los valores) de lo guardado en el aparato. Y un LATIDO (19:08): con el portal abierto, cada minuto mira si
+   llega al portal, a la nube y a otra web, y apunta solo los cortes y las respuestas lentas, con su hora. Se mira con el cuadradito de abajo a la izquierda o con
    Ctrl + Alt + N. Va lo primero de la página y sin depender de nada de fuera, para que funcione aunque el resto no cargue.
    Para quitarla: borrar este bloque <script>. Para apagarla en un aparato: botón «Apagar aquí» de su ventana. */
 (function () {
@@ -19,6 +20,7 @@
     var profe = !!(s && s.id && /tester/i.test(nom));
     if (profe) { try { LS.setItem(ON, '1'); } catch (e) {} }
     if (!profe && LS.getItem(ON) !== '1') return;
+    if (Date.now() > Date.parse('2027-02-01T00:00:00')) return;   /* (Iago 19:10: «que no complique las cosas para un futuro») se apaga sola el 1-feb-2027 aunque nadie la quite */
 
     var T0 = Date.now(), P = window.performance;
     var ms = function () { return Math.round(P && P.now ? P.now() : Date.now() - T0); };
@@ -26,7 +28,7 @@
     var mem = function () { try { var m = P.memory; return m ? Math.round(m.usedJSHeapSize / 1048576) + ' de ' + Math.round(m.jsHeapSizeLimit / 1048576) + ' MB' : '?'; } catch (e) { return '?'; } };
     var claves = function (st) { var o = []; try { for (var i = 0; i < st.length && o.length < 45; i++) o.push(String(st.key(i)).replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi, '…').slice(0, 34)); } catch (e) {} return o.sort(); };
     var R = { id: T0, t: new Date(T0).toLocaleString('es-ES'), u: location.hostname.split('.')[0] + location.pathname, ev: [], n: 0 };
-    var ap = function (x) { if (R.ev.length < 60) R.ev.push([ms(), String(x).slice(0, 170)]); guardar(); };
+    var ap = function (x) { if (R.ev.length < 90) R.ev.push([ms(), String(x).slice(0, 170)]); guardar(); };
     var tG = 0, guardar = function () { clearTimeout(tG); tG = setTimeout(guardarYa, 150); };
     function leer() { try { var a = JSON.parse(LS.getItem(K) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
     function guardarYa() { try { var a = leer().filter(function (x) { return x && x.id !== R.id; }); a.push(R); while (a.length > 25) a.shift(); LS.setItem(K, JSON.stringify(a)); } catch (e) { try { LS.setItem(K, JSON.stringify([R])); } catch (e2) {} } }
@@ -68,6 +70,7 @@
     document.addEventListener('DOMContentLoaded', function () { ap('página leída entera'); if (aviso) { try { aviso.remove(); } catch (e) {} aviso = null; } boton(); });
     window.addEventListener('load', function () {
       ap('CARGADA · memoria ' + mem());
+      try { var nv = P.getEntriesByType('navigation')[0]; if (nv) ap('camino: buscar el servidor ' + Math.round(nv.domainLookupEnd - nv.domainLookupStart) + ' ms · conectar ' + Math.round(nv.connectEnd - nv.connectStart) + ' ms · esperar respuesta ' + Math.round(nv.responseStart - nv.requestStart) + ' ms · bajar la página ' + Math.round(nv.responseEnd - nv.responseStart) + ' ms · ' + (nv.nextHopProtocol || '?')); } catch (e) {}
       setTimeout(function () { try {
         var rs = P.getEntriesByType('resource'), peso = 0, lentos = [];
         rs.forEach(function (r) { peso += r.transferSize || 0; if (r.duration > 2500) lentos.push(r); });
@@ -80,6 +83,30 @@
     window.addEventListener('pagehide', function () { R.ev.push([ms(), 'SE CIERRA tras ' + Math.round((Date.now() - T0) / 60000) + ' min · memoria ' + mem() + ' · atascos de más de 50 ms: ' + R.n]); guardarYa(); });
     setTimeout(boton, 9000);
 
+    /* LATIDO: ¿se cae la conexión a ratos? Tres avisos mínimos por minuto (portal, nube y otra web); solo apunta lo malo */
+    try {
+      /* solo en el ordenador del aula (Linux con Chrome 94); en los demás aparatos no hace ni una llamada */
+      if (!(/Linux/i.test(navigator.platform || '') && /Chrome\/94\./.test(navigator.userAgent)) && LS.getItem('lm_cn_latido') !== '1') throw 0;
+      var F = (typeof f0 === 'function') ? f0 : window.fetch, cada = Math.max(5, parseInt(LS.getItem('lm_cn_cada'), 10) || 60), L = { n: 0, p: 0, c: 0, o: 0, peor: 0 };
+      var prueba = function (url, opt) { return new Promise(function (ok) { var t = Date.now(), fin = false, ac = null, hecho = function (v) { if (!fin) { fin = true; ok(v); } };
+        try { ac = new AbortController(); opt.signal = ac.signal; } catch (e) {}
+        setTimeout(function () { try { if (ac) ac.abort(); } catch (e) {} hecho(-1); }, 8000);
+        try { F.call(window, url, opt).then(function () { hecho(Date.now() - t); }, function () { hecho(-1); }); } catch (e) { hecho(-1); } }); };
+      var txt = function (v) { return v < 0 ? 'NO LLEGA' : v + ' ms'; };
+      var latido = function () {
+        if (L.n >= 240) return; var k = '?cn=' + Date.now();
+        Promise.all([prueba(location.origin + '/' + k, { method: 'HEAD', cache: 'no-store' }),
+          prueba('https://woiptkyrxkbpnvioypit.supabase.co/auth/v1/health' + k, { mode: 'no-cors', cache: 'no-store' }),
+          prueba('https://www.gstatic.com/generate_204' + k, { mode: 'no-cors', cache: 'no-store' })]).then(function (v) {
+          L.n++; if (v[0] < 0) L.p++; if (v[1] < 0) L.c++; if (v[2] < 0) L.o++; L.peor = Math.max(L.peor, v[0]);
+          R.lt = 'latidos: ' + L.n + ' · sin llegar al portal: ' + L.p + ' · a la nube: ' + L.c + ' · a otra web: ' + L.o + ' · peor respuesta del portal: ' + L.peor + ' ms';
+          if (v[0] < 0 || v[1] < 0 || v[2] < 0 || v[0] > 3000 || v[1] > 3000 || v[2] > 3000) ap('LATIDO ' + new Date().toLocaleTimeString('es-ES') + (document.hidden ? ' (pestaña en segundo plano)' : '') + ' · portal ' + txt(v[0]) + ' · nube ' + txt(v[1]) + ' · otra web ' + txt(v[2])); else guardar();
+          setTimeout(latido, cada * 1000);
+        });
+      };
+      setTimeout(latido, Math.min(20, cada) * 1000);
+    } catch (e) {}
+
     /* verla */
     function boton() { try { if (document.getElementById('lm-cn-b')) return; var b = document.createElement('button'); b.id = 'lm-cn-b'; b.type = 'button'; b.title = 'Caja negra del aula'; b.setAttribute('aria-label', 'Caja negra del aula');
       b.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:2147483646;width:18px;height:18px;padding:0;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(15,23,42,.55);opacity:.4;cursor:pointer';
@@ -88,9 +115,9 @@
       var v = document.getElementById('lm-cn-v'); if (v) { v.remove(); return; }
       guardarYa(); var a = leer().slice().reverse(), h = '';
       a.slice(0, 12).forEach(function (r, i) {
-        var malo = r.ev.some(function (x) { return /^(PARADA|NO CARGÓ|ERROR|FALLÓ|SE VA|LENTA|RESPUESTA|PROMESA|TARDÓ)/.test(x[1]); });
-        h += '<div style="margin:0 0 14px;padding:10px 12px;border-radius:10px;border:2px solid ' + (malo ? '#f87171' : '#334155') + ';background:#0b1220"><b style="font-size:17px;color:' + (malo ? '#fecaca' : '#e2e8f0') + '">' + (i ? '' : 'ESTA CARGA · ') + esc(r.t) + ' · ' + esc(r.u) + '</b>'
-          + r.ev.map(function (x) { var m = /^(PARADA|NO CARGÓ|ERROR|FALLÓ|SE VA|LENTA|RESPUESTA|PROMESA|TARDÓ)/.test(x[1]); return '<div style="' + (m ? 'color:#fca5a5;font-weight:700' : 'color:#cbd5e1') + '"><span style="display:inline-block;min-width:74px;color:#94a3b8">' + (x[0] / 1000).toFixed(1) + ' s</span>' + esc(x[1]) + '</div>'; }).join('') + '</div>';
+        var malo = r.ev.some(function (x) { return /^(PARADA|NO CARGÓ|ERROR|FALLÓ|SE VA|LENTA|RESPUESTA|PROMESA|TARDÓ|LATIDO)/.test(x[1]); });
+        h += '<div style="margin:0 0 14px;padding:10px 12px;border-radius:10px;border:2px solid ' + (malo ? '#f87171' : '#334155') + ';background:#0b1220"><b style="font-size:17px;color:' + (malo ? '#fecaca' : '#e2e8f0') + '">' + (i ? '' : 'ESTA CARGA · ') + esc(r.t) + ' · ' + esc(r.u) + '</b>' + (r.lt ? '<div style="color:#93c5fd;font-weight:700">' + esc(r.lt) + '</div>' : '')
+          + r.ev.map(function (x) { var m = /^(PARADA|NO CARGÓ|ERROR|FALLÓ|SE VA|LENTA|RESPUESTA|PROMESA|TARDÓ|LATIDO)/.test(x[1]); return '<div style="' + (m ? 'color:#fca5a5;font-weight:700' : 'color:#cbd5e1') + '"><span style="display:inline-block;min-width:74px;color:#94a3b8">' + (x[0] / 1000).toFixed(1) + ' s</span>' + esc(x[1]) + '</div>'; }).join('') + '</div>';
       });
       v = document.createElement('div'); v.id = 'lm-cn-v';
       v.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;background:#020617;color:#e2e8f0;font:15px/1.45 system-ui,sans-serif;overflow:auto;padding:16px 20px';
