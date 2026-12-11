@@ -2277,3 +2277,6 @@ Quién: conversación de SEGURIDAD, con la frase de Iago (07:15, «Publicar la p
 
 ## 11-dic-2026 · SEGURIDAD · HECHO al verificar (ver DECISIONES 586) · TAZA (ver el portal como un alumno) y retirada de PULSO y MIS RESULTADOS
 Quién: conversación de SEGURIDAD, con la frase de Iago (09:57, «Publica la taza de los portales»). Base: 113702b (comprobada justo antes, 09:58). Qué: index.html: ya no se cargan piel/pulso.js ni piel/mr-desglose.js; «Mis resultados» escondido (<style id="lm-sin-mr">) y sin su paso del mini-tour; se carga https://ge.lmathome.es/piel/taza.js?v=1 (fichero del repo LMEAVathome, publicado en el mismo momento): botón de taza detrás de «Libros» solo para las cuentas del profesor; al pulsarlo se ve el portal como un alumno con el pase y vuelve con otra pulsación. Deshacer: git revert de este commit.
+
+## 11-dic-2026 · SEGURIDAD · HECHO al verificar (ver DECISIONES 589) · CARRUSEL INDIVIDUAL SIN CUENTA
+Quién: conversación de SEGURIDAD, con la frase de Iago (10:11). Base: 196e814 (comprobada justo antes, 10:12). Qué: index.html pide carrusel-aviso.js?v=20261211a (el fichero es del repo LMEAVathome: con el pase y sin sesión, botón y ventana del carrusel con el jugador «Tú», sin nube). El juego de GP (repo predictpro, carrusel-online/lobby.js) deja jugar la partida individual sin cuenta, en local. Deshacer: git revert de este commit.
