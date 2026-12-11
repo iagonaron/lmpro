@@ -9222,7 +9222,7 @@ window.DictadoClase = (function(){
     /* (2-nov-2026, Iago) MODULACIÓN (u8), igual que 4 Sabores: SOLO por hitos, sesión a sesión. Volver a lo de antes: borrar esta línea. */
     if(hh && diasDe(hh, 'modulacion').length) _abiertas.u8 = true; else delete _abiertas.u8;
     /* (5-nov-2026, Iago) MAGNETÓFONO (u4), igual: SOLO por hitos, bobina a bobina. Volver a lo de antes: borrar esta línea. */
-    if(hh && diasDe(hh, 'magnetofono').length) _abiertas.u4 = true; else delete _abiertas.u4;
+    if(hh && diasDe(hh, 'magnetofono').length) _abiertas.u4 = true; else if(!(window.LMPase && window.LMPase.tiene())) delete _abiertas.u4;   /* (11-dic-2026, SEGURIDAD) con el PASE no hay hitos por cuenta: Magnetófono sigue la regla del curso (suite_medallas_gp), como Acústica y Atonalidad. Las tres bobinas ya se vieron en los dos grupos (17-nov). 4 Sabores, Modulación y Transporte siguen cerradas con el pase hasta que exista la apertura por curso (decisión 556 b). */
     /* (5-nov-2026, Iago) TRANSPORTE (u9), igual: SOLO por hitos, sesión a sesión. Volver a lo de antes: borrar esta línea. */
     if(hh && diasDe(hh, 'transporte').length) _abiertas.u9 = true; else delete _abiertas.u9;
     /* (3-sep-2026) el tester ya NO fuerza todas las insignias abiertas: ve
