@@ -2289,3 +2289,5 @@ Quién: conversación de SEGURIDAD, con la frase de Iago (12:51, «Publica el pa
 - 11-dic-2026 19:00 · SEGURIDAD (Claude) · HECHO: index.html: caja negra del aula (bloque <script> al principio; solo se enciende donde haya entrado Tester/Protester y guarda solo en el aparato). Decisiones 631 y 633 de SEGURIDAD-DATOS-DIC-2026/DECISIONES.md. Deshacer: git revert de este commit.
 
 - 11-dic-2026 19:14 · SEGURIDAD (Claude) · HECHO: index.html: caja negra v2 (desglose de la espera inicial, latido solo en el ordenador del aula, se apaga sola el 1-feb-2027). Decisión 635. Deshacer: git revert de este commit.
+
+- 27-dic-2026 20:46 · Claude (SEGURIDAD) · index.html (5 enganches «PRÁCTICAS»; el fichero es piel/practicas.js del repo LMEAVathome): acceso con fecha de fin para el alumnado de prácticas, con todas las medallas abiertas. Orden de Iago (20:42). Decisión 760. Deshacer: git revert de este commit.

@@ -160,6 +160,8 @@ window.LM_PASE={activo:true,curso:'2gp',rpc:'2Gp',nombre:'2.º de Grado Profesio
   }catch(e){}
 })();
 </script>
+<!-- (27-dic-2026, Iago, SEGURIDAD · decisión 760) PRÁCTICAS: acceso con fecha de fin para el alumnado de prácticas (piel/practicas.js). Quitarlo: borrar esta línea y lo marcado «PRÁCTICAS». -->
+<script src="https://ge.lmathome.es/piel/practicas.js?v=2"></script>
 <meta charset="UTF-8">
 <script>/* LM piel (28-sep-2026, noche): la estetica nueva, PARA TODOS (Iago: «hazlo con cariño»). Quien decide es piel/lm-piel.js (y ?piel=0 la apaga solo en la pestaña donde se abre: desde el 6-oct-2026 ya no deja apagado el navegador; para eso, ?piel=apagar). Para volver a «solo Tester/Protester» basta con subir la version anterior de lm-piel.js; para quitarla del todo, borra esta linea. */try{document.write('<script src="https://ge.lmathome.es/piel/lm-piel.js" data-app="portal-gp"></scr'+'ipt>')}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -2234,6 +2236,11 @@ function submitGate(){
       // Auto-salto del gate para un alumno YA validado (sesión recordada).
       /* (7-dic-2026, SEGURIDAD · PASE DE CURSO) encendido: ni cuenta ni preguntas a la nube; el pase vive en este aparato */
       if(PASE_ACTIVO && !paseEsProfe()){   /* las cuentas del profesor siguen el camino de siempre (más abajo) */
+        if(window.LMPracticas && window.LMPracticas.yo()){   /* (27-dic-2026) PRÁCTICAS: entra como invitada, sin preguntar */
+          window.LMPracticas.comprobar();
+          if(isMobileDevice()){ showMobileNotice('alumno', null); mostrarGate(); return; }
+          saltarGate(); return;
+        }
         if(window.LMPase.tiene()){
           document.body.classList.add('lm-pase'); paseCampana(); setTimeout(paseCampana, 1500);
           if(isMobileDevice()){ showMobileNotice('alumno', paseAviso); mostrarGate(); return; }
@@ -9092,6 +9099,7 @@ window.DictadoClase = (function(){
      enseña el botón «Voluntarios» (voluntarios/lm-voluntarios.js de este mismo sitio; Supabase: suite_voluntarios_*).
      A los alumnos se les abre todo como siempre. Quitarlo: que conCuentaVol devuelva u tal cual. */
   function conCuentaVol(u){
+    if(enPracticas()) return window.LMPracticas.direccion(u);   /* (27-dic-2026) PRÁCTICAS: cada portal, entero y sin nada del profesor */
     try{ var s = ses(); if(s && s.id && s.estado==='validado' && esTester()) return String(u).split('#')[0] + '#c=' + s.id; }catch(e){}
     try{ var s2 = ses(); if(s2 && s2.id && s2.estado==='validado' && /^https:\/\/gp\.lmathome\.es\/hamilton\//.test(String(u))) return String(u).split('#')[0] + '#cu=' + s2.id; }catch(e){}   /* (22-oct-2026) Hamilton: con su cuenta */
     try{ var hd = conHitos(u); if(hd) return hd; }catch(e){}   /* (16-oct-2026) al alumno, con los días que ya se han visto en clase */
@@ -9105,7 +9113,8 @@ window.DictadoClase = (function(){
   function ses(){
     try{ return (JSON.parse(localStorage.getItem('lmpro_session')||'null')||window.__LM_SES||null); }catch(e){ return window.__LM_SES||null; }
   }
-  function validada(){ if(window.LMPase && window.LMPase.tiene()) return true;   /* (7-dic-2026) PASE: las medallas son del curso */
+  function enPracticas(){ try{ return !!(window.LMPracticas && window.LMPracticas.yo()); }catch(e){ return false; } }   /* (27-dic-2026) PRÁCTICAS */
+  function validada(){ if(enPracticas()) return true; if(window.LMPase && window.LMPase.tiene()) return true;   /* (7-dic-2026) PASE: las medallas son del curso */
     var s=ses(); return !!(s && s.id && s.estado==='validado'); }
   function esTester(){ var s=ses(); return !!(s && /tester/i.test(s.nombre||'')); }
   function claveVistas(){ var s=ses(); return CLAVE_VISTAS + '_' + ((s&&s.id)||'anon'); }
@@ -9403,6 +9412,7 @@ window.DictadoClase = (function(){
     if(_espera || _foco) return;               // (16-oct-2026) ya hay un revelado esperando o en marcha: al acabar, él repinta
     pintar();                                   // primero, todo bloqueado
     if(!validada()) return;                     // sin cuenta validada, ahí se queda
+    if(enPracticas()){ MEDALLAS.forEach(function(m){ _abiertas[m.u] = true; }); pintar(); return; }   /* (27-dic-2026) PRÁCTICAS: todas descubiertas, sin ceremonia */
 
     var d = await pedirEstado();
     if(d){
